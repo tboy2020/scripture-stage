@@ -136,14 +136,14 @@ input[type=file].txt{padding:7px;font-size:12px}
 .sl-logoname{font-size:60px;font-weight:800;letter-spacing:2px}
 .sl-logosub{font-size:34px;font-weight:600;letter-spacing:5px;text-transform:uppercase;color:var(--gold)}
 /* caption overlay (live captions) */
-.caption{position:absolute;left:0;right:0;bottom:60px;z-index:5;text-align:center;padding:0 160px;pointer-events:none}
-.caption span{display:inline;background:rgba(0,0,0,.0);font-size:46px;font-weight:700;line-height:1.3;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.9),0 0 22px rgba(0,0,0,.7)}
-.stage.blank .safe,.stage.blank .scrim,.stage.blank .sl-trans,.stage.blank .sl-image,.stage.blank .sl-imgcap,.stage.blank .sl-songtitle{display:none}
+.caption{position:absolute;left:0;right:0;bottom:56px;z-index:5;text-align:center;padding:0 192px;pointer-events:none}
+.caption span{display:inline-block;background:rgba(0,0,0,.55);padding:.12em .55em;border-radius:14px;font-size:46px;font-weight:700;line-height:1.3;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.stage.blank .safe,.stage.blank .scrim,.stage.blank .sl-trans,.stage.blank .sl-image,.stage.blank .sl-imgcap,.stage.blank .sl-songtitle,.stage.blank .caption{display:none}
 .stage.blank::before{opacity:.25}
 
 /* ---------- SONG / HYMN ---------- */
 .sl-songlabel{font-size:34px;font-weight:800;letter-spacing:7px;text-transform:uppercase;color:var(--gold);margin-bottom:34px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
-.sl-lyric{font-size:76px;line-height:1.3;font-weight:600;max-width:1540px;text-shadow:0 3px 14px rgba(0,0,0,.55)}
+.sl-lyric{font-size:76px;line-height:1.3;font-weight:600;max-width:1536px;text-shadow:0 3px 14px rgba(0,0,0,.55)}
 .sl-lyric div{margin:4px 0}
 .sl-songtitle{position:absolute;bottom:68px;left:0;right:0;text-align:center;font-size:24px;letter-spacing:3px;color:rgba(255,255,255,.55);z-index:2;text-transform:uppercase}
 
@@ -151,7 +151,7 @@ input[type=file].txt{padding:7px;font-size:12px}
 .sl-image{position:absolute;inset:0;z-index:1;background-position:center;background-repeat:no-repeat}
 .sl-image.cover{background-size:cover}
 .sl-image.contain{background-size:contain;background-color:#000}
-.sl-imgcap{position:absolute;left:0;right:0;bottom:66px;z-index:3;text-align:center;font-size:48px;font-weight:700;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.85);padding:0 160px}
+.sl-imgcap{position:absolute;left:0;right:0;bottom:120px;z-index:3;text-align:center;font-size:48px;font-weight:700;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.85);padding:0 192px}
 
 /* ---------- BACKGROUND LOOKS ---------- */
 .stage.look-royal{background:radial-gradient(130% 90% at 50% 0%, #13294e 0%, #0a1733 55%, #050b1c 100%)}
@@ -483,6 +483,7 @@ body.output #app{display:none}
 (function(){
   "use strict";
   var CHAN = "scripture-stage";
+  var APP_VER = "0.2.1";
   var isOutput = (location.hash === "#output");
 
   // ---------- small helpers ----------
@@ -570,8 +571,8 @@ body.output #app{display:none}
     if(!stage){ stage = el("div","stage"); scaler.appendChild(stage); }
     stage.className = "stage "+slideClass(slide)+" look-"+((b&&b.look)||brand.look||"midnight");
     stage.innerHTML = slideInner(slide, b);
-    // caption overlay (persists across slides)
-    if(caption && caption.trim()){
+    // caption overlay (persists across slides) — never over a blackout screen
+    if(caption && caption.trim() && (!slide || slide.kind!=="blank")){
       var cap=el("div","caption",'<span>'+esc(caption)+'</span>');
       stage.appendChild(cap);
     }
@@ -639,8 +640,8 @@ body.output #app{display:none}
     document.body.addEventListener("dblclick", fs);
     document.addEventListener("keydown",function(e){ if(e.key==="f"||e.key==="F") fs(); });
     // tell control we're alive so it can push current state
-    if(ch) ch.postMessage({type:"hello"});
-    try{ if(window.opener) window.opener.postMessage({type:"hello"},"*"); }catch(e){}
+    if(ch) ch.postMessage({type:"hello", ver:APP_VER});
+    try{ if(window.opener) window.opener.postMessage({type:"hello", ver:APP_VER},"*"); }catch(e){}
     return;
   }
 
@@ -715,7 +716,7 @@ body.output #app{display:none}
   }
   function next(){ if(mode!=="slide"){ var f=flat(); if(f.length){goToFlat(0);} return;} goToFlat(liveFlatIndex()+1); }
   function prev(){ if(mode!=="slide") return; var i=liveFlatIndex(); if(i>0) goToFlat(i-1); }
-  function blackout(){ mode = (mode==="blank"?"slide":"blank"); if(mode==="slide" && liveFlatIndex()<0) mode="logo"; refreshLive(); }
+  function blackout(){ mode = (mode==="blank"?"slide":"blank"); if(mode==="slide" && liveFlatIndex()<0) mode="logo"; if(mode==="blank"){ curCaption=""; post({type:"caption",text:""}); } refreshLive(); }
   function showLogo(){ mode="logo"; refreshLive(); }
 
   // ----- build slides from inputs -----
@@ -799,7 +800,7 @@ body.output #app{display:none}
     + '<div class="spacer"></div>'
     + '<select id="transSel" title="Bible translation (switches the whole service)" style="width:auto"><option value="KJV">KJV</option><option value="WEB">WEB · modern</option></select>'
     + '<select id="lookSel" title="Background look" style="width:auto"><option value="midnight">Midnight</option><option value="royal">Royal blue</option><option value="charcoal">Charcoal</option><option value="ember">Ember</option><option value="plain">Plain black</option></select>'
-    + '<button class="btn ghost" id="btnInstall" style="display:none" title="Install Scripture Stage as an app on this device">⤓ Install</button>'
+    + '<button class="btn ghost" id="btnInstall" title="Install Scripture Stage as an app on this device">⤓ Install</button>'
     + '<button class="btn ghost" id="btnCap" title="Live auto-captions (Chrome/Edge, needs internet)">○ Captions</button>'
     + '<button class="btn ghost" id="btnSave">Save</button>'
     + '<button class="btn ghost" id="btnLoad">Open</button>'
@@ -874,7 +875,7 @@ body.output #app{display:none}
     // songs / hymns
     var hs=$("#hymnSel");
     HYMNS.forEach(function(h,i){ var o=el("option"); o.value=String(i); o.textContent=h.title; hs.appendChild(o); });
-    hs.onchange=function(){ var h=HYMNS[+hs.value]; if(h){ $("#songIn").value=hymnToText(h); $("#songTitle").value=h.title; } };
+    hs.onchange=function(){ var h = hs.value==="" ? null : HYMNS[+hs.value]; if(h){ $("#songIn").value=hymnToText(h); $("#songTitle").value=h.title; } };
     $("#songAdd").onclick=function(){ var c=songCue($("#songTitle").value,$("#songIn").value); if(c){addCues([c]);$("#songIn").value="";$("#songTitle").value="";hs.value="";} else toast("Type or pick some lyrics first"); };
     $("#songNow").onclick=function(){ var c=songCue($("#songTitle").value,$("#songIn").value); if(c){items.push(c);saveService();renderCues();goLiveItem(c.id);} };
 
@@ -893,7 +894,8 @@ body.output #app{display:none}
       if(deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(function(){ deferredInstall=null; $("#btnInstall").style.display="none"; }); }
       else { toast("To install: open your browser menu and choose “Install app” / “Add to Home screen”."); }
     };
-    if(deferredInstall) $("#btnInstall").style.display="inline-flex";
+    // visible by default (gives Safari/Firefox the manual-instructions path); hide only when already installed
+    if(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("#btnInstall").style.display="none";
 
     $("#bName").oninput=$("#bTheme").oninput=function(){ brand.name=$("#bName").value; brand.theme=$("#bTheme").value; store("ss-brand",brand); $("#logoMark").textContent=logoInitials(); post({type:"brand",brand:brand}); refreshLive(); };
 
@@ -902,34 +904,51 @@ body.output #app{display:none}
     $("#lookSel").value=brand.look;
     $("#lookSel").onchange=function(){ brand.look=$("#lookSel").value; store("ss-brand",brand); post({type:"brand",brand:brand}); refreshLive(); };
 
-    // keyboard
-    document.addEventListener("keydown",function(e){
-      if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
-      if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();next();}
-      else if(e.key==="ArrowLeft"){e.preventDefault();prev();}
-      else if(e.key==="b"||e.key==="B"){blackout();}
-      else if(e.key==="l"||e.key==="L"){showLogo();}
-      else if(e.key==="f"||e.key==="F"){presentHere();}
-    });
-    window.addEventListener("resize",function(){ ["#livePrev","#nextPrev","#localStage"].forEach(function(s){var el=$(s);if(el)scaleStage(el);}); });
-    window.addEventListener("beforeunload",function(){ try{if(outWin&&!outWin.closed)outWin.close();}catch(e){} });
-
-    // respond to output window saying hello -> push current state
-    if(ch) ch.addEventListener("message",function(e){ if(e.data&&e.data.type==="hello"){ post({type:"brand",brand:brand}); pushLive(currentSlide()); } });
-    window.addEventListener("message",function(e){ if(e.data&&e.data.type==="hello"){ post({type:"brand",brand:brand}); pushLive(currentSlide()); } });
+    // Global (outside #app) listeners must be attached exactly once — buildUI() can run
+    // again on Open, and these targets aren't replaced, so guard against stacking them.
+    if(!buildUI._globals){
+      buildUI._globals = true;
+      // keyboard
+      document.addEventListener("keydown",function(e){
+        if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+        if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();next();}
+        else if(e.key==="ArrowLeft"){e.preventDefault();prev();}
+        else if(e.key==="b"||e.key==="B"){blackout();}
+        else if(e.key==="l"||e.key==="L"){showLogo();}
+        else if(e.key==="f"||e.key==="F"){presentHere();}
+      });
+      window.addEventListener("resize",function(){ ["#livePrev","#nextPrev","#localStage"].forEach(function(s){var el=$(s);if(el)scaleStage(el);}); });
+      window.addEventListener("beforeunload",function(){ try{if(outWin&&!outWin.closed)outWin.close();}catch(e){} });
+      // respond to output window saying hello -> push current state (and warn on version mismatch)
+      function onHello(e){ if(e.data&&e.data.type==="hello"){ if(e.data.ver && e.data.ver!==APP_VER) toast("The projector window is a different version — reload both windows to sync."); post({type:"brand",brand:brand}); pushLive(currentSlide()); } }
+      if(ch) ch.addEventListener("message", onHello);
+      window.addEventListener("message", onHello);
+    }
   }
 
   function card(title, body){ return '<div class="card"><h3>'+esc(title)+'</h3>'+body+'</div>'; }
 
+  // split a long string into <=maxW-word chunks so big type never clips off the 1080px stage
+  function chunkWords(text, maxW){
+    var w=String(text||"").trim().split(/\s+/).filter(Boolean), out=[], cur=[];
+    if(!w.length) return [""];
+    w.forEach(function(x){ cur.push(x); if(cur.length>=maxW){ out.push(cur.join(" ")); cur=[]; } });
+    if(cur.length) out.push(cur.join(" "));
+    return out;
+  }
   function prayerCues(block){
     return String(block||"").split(/\n+/).map(function(l){return l.trim();}).filter(Boolean).map(function(l){
-      return {id:uid(),type:"prayer",label:l.length>42?l.slice(0,42)+"…":l,sub:"",slides:[{kind:"prayer",text:l,kicker:"Prayer Point"}]};
+      var slides=chunkWords(l,30).map(function(p){return {kind:"prayer",text:p,kicker:"Prayer Point"};});
+      return {id:uid(),type:"prayer",label:l.length>42?l.slice(0,42)+"…":l,sub:slides.length>1?slides.length+" slides":"",slides:slides};
     });
   }
   function announceCue(t,b){
     var lines=String(b||"").split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);
     t=(t||"").trim(); if(!t&&!lines.length) return null;
-    return {id:uid(),type:"announce",label:t||lines[0],sub:lines.length?lines.length+" lines":"",slides:[{kind:"announce",title:t,body:lines}]};
+    var slides=[];
+    if(!lines.length){ slides=[{kind:"announce",title:t,body:[]}]; }
+    else { for(var i=0;i<lines.length;i+=6){ slides.push({kind:"announce",title:(i===0?t:""),body:lines.slice(i,i+6)}); } }
+    return {id:uid(),type:"announce",label:t||lines[0],sub:slides.length>1?slides.length+" slides":(lines.length?lines.length+" lines":""),slides:slides};
   }
   function titleCue(t,s){ t=(t||"").trim(); s=(s||"").trim(); if(!t) return null;
     return {id:uid(),type:"title",label:t,sub:s,slides:[{kind:"title",title:t,subtitle:s}]}; }
@@ -1002,6 +1021,8 @@ body.output #app{display:none}
       var p=SS.getPassage(B, ref); if(!p.ok) return;
       it.slides=SS.chunkPassage(p,{maxWords:28}).map(function(s){return {kind:"scripture",ref:s.ref,text:s.text,trans:brand.trans};});
       it.sub=it.slides.length+" slide"+(it.slides.length>1?"s":"")+" · "+brand.trans;
+      // the new translation may re-chunk to fewer slides; keep the live pointer valid so we don't drop to the logo mid-reading
+      if(it.id===live.itemId && live.slideIdx > it.slides.length-1) live.slideIdx = Math.max(0, it.slides.length-1);
       changed++;
     });
     saveService(); renderCues(); refreshLive();
@@ -1061,18 +1082,22 @@ body.output #app{display:none}
     try{
       var url = location.pathname + location.search + "#output";
       var feat = "width=1280,height=720";
+      function afterOpen(){ setTimeout(function(){
+        pushLive(currentSlide());
+        if(!outWin || outWin.closed){ toast("Couldn’t open the projector window (pop‑up blocked). Allow pop‑ups for this site, or use “Present on this screen”."); }
+        else { toast("Output window opened — drag it to the projector, then double‑click it for fullscreen."); }
+      },400); }
       // try to place on a second screen if available
       if(window.screen && window.screen.isExtended && window.getScreenDetails){
         window.getScreenDetails().then(function(sd){
           var ext = sd.screens.filter(function(s){return !s.isPrimary;})[0] || sd.currentScreen;
           outWin = window.open(url,"ssOutput","left="+ext.availLeft+",top="+ext.availTop+",width="+ext.availWidth+",height="+ext.availHeight);
-          setTimeout(function(){ pushLive(currentSlide()); },400);
-        }).catch(function(){ outWin=window.open(url,"ssOutput",feat); setTimeout(function(){pushLive(currentSlide());},400); });
+          afterOpen();
+        }).catch(function(){ outWin=window.open(url,"ssOutput",feat); afterOpen(); });
       } else {
         outWin = window.open(url,"ssOutput",feat);
-        setTimeout(function(){ pushLive(currentSlide()); },400);
+        afterOpen();
       }
-      toast("Output window opened — drag it to the projector, then double‑click it for fullscreen.");
     }catch(e){ toast("Pop‑up blocked — allow pop‑ups, or use ‘Present on this screen’."); }
   }
 
@@ -1115,7 +1140,9 @@ body.output #app{display:none}
     if(!SR){ toast("Live captions need Chrome or Edge."); return; }
     if(capOn){ capOn=false; try{recog&&recog.stop();}catch(e){} $("#btnCap").classList.remove("live"); $("#btnCap").innerHTML="○ Captions"; curCaption=""; post({type:"caption",text:""}); renderInto($("#livePrev"),currentSlide(),brand,""); return; }
     recog=new SR(); recog.continuous=true; recog.interimResults=true; recog.lang="en-US";
-    recog.onresult=function(ev){ var txt=""; for(var i=ev.resultIndex;i<ev.results.length;i++){ txt=ev.results[i][0].transcript; } txt=txt.trim().split(/\s+/).slice(-14).join(" "); curCaption=txt; post({type:"caption",text:txt}); store("ss-live",{slide:currentSlide(),brand:brand,caption:txt}); renderInto($("#livePrev"),currentSlide(),brand,txt); };
+    recog.onresult=function(ev){ var txt=""; for(var i=ev.resultIndex;i<ev.results.length;i++){ txt=ev.results[i][0].transcript; } txt=txt.trim().split(/\s+/).slice(-14).join(" "); curCaption=txt; post({type:"caption",text:txt}); renderInto($("#livePrev"),currentSlide(),brand,txt); };
+    /* captions flow to the output window via post({type:"caption"}) above — we deliberately do NOT
+       rewrite ss-live here (it can carry a hundreds-of-KB flyer data URL and would thrash localStorage). */
     recog.onend=function(){ if(capOn){ try{recog.start();}catch(e){} } };
     try{ recog.start(); capOn=true; $("#btnCap").classList.add("live"); $("#btnCap").innerHTML="● Captions ON"; toast("Captions on (needs internet)"); }catch(e){ toast("Could not start captions"); }
   }
