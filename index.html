@@ -46,10 +46,19 @@ button{font-family:inherit;cursor:pointer}
 .btn.sm{padding:6px 9px;font-size:12px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 
-.cols{display:grid;grid-template-columns:320px 1fr 360px;gap:0;min-height:0}
+.cols{display:grid;grid-template-columns:var(--col-l,320px) 1fr var(--col-r,360px);gap:0;min-height:0}
+.cols.resizable{grid-template-columns:var(--col-l,320px) 8px 1fr 8px var(--col-r,360px)}
 .col{min-height:0;overflow:auto;padding:14px}
 .col.left{border-right:1px solid var(--line);background:#0d0d11}
 .col.right{border-left:1px solid var(--line);background:#0d0d11}
+.cols.resizable .col.left{border-right:none}
+.cols.resizable .col.right{border-left:none}
+.coldiv{position:relative;min-height:0;align-self:stretch;cursor:col-resize;background:transparent;z-index:6;touch-action:none}
+.coldiv::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;transform:translateX(-50%);background:var(--line);transition:width .1s,background .1s}
+.coldiv:hover::before,.coldiv.drag::before{width:3px;background:var(--gold-soft)}
+.coldiv::after{content:"\22EE";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--muted);font-size:13px;line-height:1;opacity:.45;pointer-events:none}
+.coldiv:hover::after,.coldiv.drag::after{opacity:1;color:var(--gold)}
+.cols.resizing,.cols.resizing *{user-select:none;cursor:col-resize !important}
 .col::-webkit-scrollbar{width:10px}.col::-webkit-scrollbar-thumb{background:#2a2a33;border-radius:8px}
 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:12px}
@@ -79,6 +88,21 @@ input[type=file].txt{padding:7px;font-size:12px}
 .cue:hover .ctl{opacity:1}
 .cue .ctl button{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:#111;color:var(--muted);font-size:12px;display:grid;place-items:center}
 .cue .ctl button:hover{color:var(--ink);border-color:var(--gold-soft)}
+.cue .cue-collapse{flex:none;width:20px;height:20px;border-radius:5px;border:1px solid var(--line);background:#111;color:var(--muted);font-size:9px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:transform .12s,color .12s,border-color .12s}
+.cue .cue-collapse:hover{color:var(--gold);border-color:var(--gold-soft)}
+.cue.collapsed .cue-collapse{transform:rotate(-90deg)}
+.cue.collapsed .flyerlist,.cue.collapsed .slidelist{display:none}
+.svc-head-btns{display:flex;gap:6px;align-items:center}
+/* text-slide list (prayer points, hymn verses, scripture chunks, notice lines) — click a row to cue that slide */
+.slidelist{flex-basis:100%;display:flex;flex-direction:column;gap:4px;margin-top:5px}
+.sliderow{display:flex;align-items:center;gap:8px;padding:5px 8px;background:#0e1116;border:1px solid var(--line);border-radius:8px;cursor:pointer;transition:border-color .12s,background .12s}
+.sliderow:hover{border-color:var(--gold-soft);background:#12151b}
+.sliderow .sl-n{flex:none;width:18px;height:18px;border-radius:50%;background:#23232b;color:var(--muted);font-size:10px;font-weight:700;display:grid;place-items:center}
+.sliderow .sl-t{flex:1;min-width:0;font-size:12px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sliderow.cued{border-color:var(--cue);background:#241f0e}
+.sliderow.cued .sl-n{background:var(--cue);color:#1a1405}
+.sliderow.live{border-color:var(--live);background:#241012}
+.sliderow.live .sl-n{background:var(--live);color:#fff}
 .svc-empty{color:var(--muted);font-size:13px;text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:12px}
 /* per-photo thumbnails + delete on a multi-photo announcement cue */
 .cuethumbs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
@@ -893,6 +917,11 @@ body.output #app{display:none}
   var mode = "logo"; // logo | blank | slide
   var armed = null;      // {itemId,slideIdx} the operator queued to Take next; null = follow the service order
   var undoState = null;  // one-level undo of the live slide
+  // Collapsed photo-groups (view-only, keyed by cue id) — folds a cue's flyer/photo rows down to its
+  // header. Persisted so a tidied order stays tidy; never affects the live slide, nav, or projection.
+  var collapsedGroups = (function(){ try{ return new Set(JSON.parse(localStorage.getItem("ss-collapsed")||"[]")||[]); }catch(e){ return new Set(); } })();
+  function saveCollapsed(){ try{ var a=[]; collapsedGroups.forEach(function(id){ a.push(id); }); localStorage.setItem("ss-collapsed", JSON.stringify(a)); }catch(e){} }
+  function collapsibleGroupIds(){ var out=[]; items.forEach(function(it){ if((it.slides||[]).length>1) out.push(it.id); }); return out; }
 
   function saveService(){ if(!store("ss-service", items)) toast("Working in memory — too big to save on disk (large image). Still fully usable this session; use Save to keep it as a file."); cbPushDoc(); }
 
@@ -962,14 +991,18 @@ body.output #app{display:none}
   function undoLive(){ if(!undoState){ toast("Nothing to undo yet."); return; } var u=undoState;
     if(u.mode==="slide"){ var f=flat(), ok=false; for(var i=0;i<f.length;i++){ if(f[i].itemId===u.itemId && f[i].slideIdx===u.slideIdx){ ok=true; break; } }
       if(!ok){ undoState=null; toast("Can’t undo — that slide is no longer in the service."); return; } }
-    captureUndo(); mode=u.mode; live.itemId=u.itemId; live.slideIdx=u.slideIdx; curCaption=u.caption; armed=null; refreshLive(); toast("Put the last slide back on screen."); }
-  function commitLive(i){ var f=flat(); if(i<0||i>=f.length) return; captureUndo(); live.itemId=f[i].itemId; live.slideIdx=f[i].slideIdx; mode="slide"; }
+    captureUndo(); mode=u.mode; live.itemId=u.itemId; live.slideIdx=u.slideIdx; curCaption=u.caption; armed=null; walkLive=true; refreshLive(); toast("Put the last slide back on screen."); }
+  function commitLive(i){ var f=flat(); if(i<0||i>=f.length) return; captureUndo(); live.itemId=f[i].itemId; live.slideIdx=f[i].slideIdx; mode="slide"; walkLive=true; }
   function goToFlat(i){ var f=flat(); if(i<0||i>=f.length) return; commitLive(i); armed=null; refreshLive(); }
   function goLiveItem(itemId){
     var f=flat(); for(var i=0;i<f.length;i++){ if(f[i].itemId===itemId){ goToFlat(i); return; } }
   }
   // ----- Preview (yellow) vs Program (red) -----
-  // The arrow keys move the PREVIEW cursor only; nothing reaches the screen until Enter / Take.
+  // ↑/↓ move the PREVIEW between groups (cues); ←/→ move WITHIN the current group only.
+  // Before a group is live, ←/→ move the yellow preview; once a slide in a group is taken
+  // live (walkLive=true), ←/→ step the RED on-screen slide within that same group. ←/→ never
+  // cross a group boundary — leaving a group onto the screen always goes through Enter / Take.
+  var walkLive=false;
   // armedFlat() = the flat index the preview cursor points at (what a Take will commit).
   function armedFlat(){
     var f=flat(); if(!f.length) return -1;
@@ -981,16 +1014,36 @@ body.output #app{display:none}
   }
   function setPreview(i){ var f=flat(); if(i<0||i>=f.length) return; armed={itemId:f[i].itemId, slideIdx:f[i].slideIdx}; refreshPreview(); }
   function previewStep(delta){ var f=flat(); if(!f.length) return; var i=armedFlat(); if(i<0) i=0; setPreview(Math.max(0, Math.min(f.length-1, i+delta))); }
-  function previewCue(delta){ var f=flat(); if(!f.length||!items.length) return; var i=armedFlat(); if(i<0) i=0;
+  function previewCue(delta){ var f=flat(); if(!f.length||!items.length) return; walkLive=false; var i=armedFlat(); if(i<0) i=0;
     var curId=f[i].itemId, pos=0; for(var k=0;k<items.length;k++){ if(items[k].id===curId){ pos=k; break; } }
     var np=Math.max(0, Math.min(items.length-1, pos+delta));
     for(var j=0;j<f.length;j++){ if(f[j].itemId===items[np].id){ setPreview(j); return; } }
   }
-  function arm(itemId, slideIdx){ armed={itemId:itemId, slideIdx:(slideIdx||0)}; refreshPreview(); }
+  function arm(itemId, slideIdx){ armed={itemId:itemId, slideIdx:(slideIdx||0)}; walkLive=false; refreshPreview(); }
   // Take = commit the previewed (yellow) slide to the screen (red), then move the preview one ahead.
   function take(){ var f=flat(); var i=armedFlat(); if(i<0) return; commitLive(i); armed=(i+1<f.length)?{itemId:f[i+1].itemId, slideIdx:f[i+1].slideIdx}:null; refreshLive(); }
   function next(){ previewStep(1); }
   function prev(){ previewStep(-1); }
+  function itemIndexById(id){ for(var i=0;i<items.length;i++){ if(items[i].id===id) return i; } return -1; }
+  function groupLen(id){ var it=items[itemIndexById(id)]; return it?((it.slides||[]).length):0; }
+  // ←/→ : stay WITHIN the current group, clamped at its first/last slide (never cross groups).
+  // Live-walking that group (walkLive & on screen) moves the RED slide; otherwise the yellow preview.
+  function stepWithin(delta){
+    if(walkLive && mode==="slide" && live.itemId!=null){
+      var n=groupLen(live.itemId); if(!n) return;
+      var ni=Math.max(0, Math.min(n-1, live.slideIdx+delta));
+      if(ni===live.slideIdx) return;                 // at the group edge — Enter / ↑↓ to move on
+      captureUndo(); live.slideIdx=ni;
+      var f=flat(), li=liveFlatIndex(); armed=(li>=0 && li+1<f.length)?{itemId:f[li+1].itemId, slideIdx:f[li+1].slideIdx}:null;
+      refreshLive();
+    } else {
+      var f2=flat(); if(!f2.length) return; var ai=armedFlat(); if(ai<0) ai=0;
+      var cur=f2[ai]; if(!cur) return; var m=groupLen(cur.itemId); if(!m) return;
+      var tgt=Math.max(0, Math.min(m-1, cur.slideIdx+delta));
+      if(tgt===cur.slideIdx) return;                 // at the group edge — ↑/↓ to change groups
+      armed={itemId:cur.itemId, slideIdx:tgt}; walkLive=false; refreshPreview();
+    }
+  }
   function blackout(){ captureUndo(); mode = (mode==="blank"?"slide":"blank"); if(mode==="slide" && liveFlatIndex()<0) mode="logo"; if(mode==="blank"){ curCaption=""; post({type:"caption",text:""}); } refreshLive(); }
   function showLogo(){ captureUndo(); mode="logo"; refreshLive(); }
 
@@ -1031,14 +1084,24 @@ body.output #app{display:none}
       live.slideIdx=Math.max(0,Math.min(it.slides.length-1,li)); }
     relabelPhotoCue(it); saveService(); renderCues(); refreshPreview(); if(it.id===live.itemId) cbPushLive();
   }
+  function syncCollapseAllBtn(){
+    var b=$("#btnCollapseAll"); if(!b) return;
+    var ids=collapsibleGroupIds();
+    if(!ids.length){ b.style.display="none"; return; }
+    b.style.display="";
+    var anyOpen=ids.some(function(id){ return !collapsedGroups.has(id); });
+    b.textContent = anyOpen ? "Collapse all" : "Expand all";
+    b.title = anyOpen ? "Collapse every multi-slide group to its header" : "Expand every group";
+  }
   function renderCues(){
     var host=$("#svcList"); host.innerHTML="";
-    if(!items.length){ $("#svcEmpty").style.display="block"; updateStorageMeter(); return; }
+    if(!items.length){ $("#svcEmpty").style.display="block"; syncCollapseAllBtn(); updateStorageMeter(); return; }
     $("#svcEmpty").style.display="none";
+    // reconcile collapsed-state: drop ids not in the current service (keeps ss-collapsed from leaking across loaded services / id reuse)
+    if(collapsedGroups.size){ var _live={}; items.forEach(function(it){ _live[it.id]=1; }); var _chg=false; collapsedGroups.forEach(function(id){ if(!_live[id]){ collapsedGroups["delete"](id); _chg=true; } }); if(_chg) saveCollapsed(); }
     items.forEach(function(it,idx){
       var isLive = (mode==="slide" && live.itemId===it.id);
       var isArmed = !!(armed && armed.itemId===it.id);
-      var c=el("div","cue"+(isLive?" islive":"")+(isArmed?" isarmed":""));
       // Flyer / photo rows for ANY cue carrying photos (flyers AND hymn photos) — named, draggable, big touch controls
       var imgIdxs=(it.slides||[]).map(function(sl,i){return sl.kind==="image"?i:-1;}).filter(function(i){return i>=0;});
       var thumbs="";
@@ -1056,17 +1119,34 @@ body.output #app{display:none}
             +'</span></div>';
         }).join("")+'</div>';
       }
+      // Text slides (prayer points, hymn verses, scripture chunks, notice lines) — list each as a clickable row
+      var textlist="";
+      if(!imgIdxs.length && (it.slides||[]).length>1){
+        textlist='<div class="slidelist">'+it.slides.map(function(sl,si){
+          var slv=(mode==="slide" && live.itemId===it.id && live.slideIdx===si);
+          var slc=!!(armed && armed.itemId===it.id && armed.slideIdx===si);
+          return '<div class="sliderow'+(slv?" live":"")+(slc?" cued":"")+'" data-slide="'+si+'" title="Cue this slide (yellow) — then Take">'
+            +'<span class="sl-n">'+(si+1)+'</span>'
+            +'<span class="sl-t">'+esc(slideListText(sl))+'</span>'
+            +'</div>';
+        }).join("")+'</div>';
+      }
+      var canCollapse = !!(thumbs || textlist);
+      var isCollapsed = canCollapse && collapsedGroups.has(it.id);
+      var c=el("div","cue"+(isLive?" islive":"")+(isArmed?" isarmed":"")+(isCollapsed?" collapsed":""));
+      var caret = canCollapse ? '<button class="cue-collapse" data-collapse="1" title="'+(isCollapsed?"Expand":"Collapse")+' this group" aria-label="'+(isCollapsed?"Expand":"Collapse")+' this group">▾</button>' : '';
       var tag = isLive?'<span class="cuetag live">ON SCREEN</span>':(isArmed?'<span class="cuetag next">NEXT</span>':'');
-      c.innerHTML='<span class="badge '+it.type+'">'+esc(badgeText(it.type))+'</span>'
+      c.innerHTML=caret+'<span class="badge '+it.type+'">'+esc(badgeText(it.type))+'</span>'
         +'<span class="lbl">'+esc(it.label)+(it.sub?' <span class="sub">'+esc(it.sub)+'</span>':'')+tag+'</span>'
         +'<span class="ctl">'
         +'<button data-a="up" title="Move up">↑</button>'
         +'<button data-a="dn" title="Move down">↓</button>'
         +'<button data-a="rm" title="Remove">×</button>'
-        +'</span>'+thumbs;
+        +'</span>'+thumbs+textlist;
       c.addEventListener("click",function(ev){
         var b=ev.target.closest("button");
         if(b){ ev.stopPropagation();
+          if(b.getAttribute("data-collapse")!=null){ if(collapsedGroups.has(it.id)) collapsedGroups["delete"](it.id); else collapsedGroups.add(it.id); saveCollapsed(); renderCues(); return; }
           var del=b.getAttribute("data-del");
           if(del!=null){  // delete just this one photo
             it.slides.splice(parseInt(del,10),1);
@@ -1090,9 +1170,11 @@ body.output #app{display:none}
           saveService(); renderCues(); refreshLive(); return;
         }
         if(ev.target.closest(".flyerlist")) return;   // renaming or grabbing a flyer — don't cue the whole cue
+        var sr=ev.target.closest(".sliderow");
+        if(sr){ arm(it.id, parseInt(sr.getAttribute("data-slide"),10)||0); return; }   // cue a specific text slide (yellow)
         arm(it.id, 0);   // a click only CUES it up (yellow) — Take puts it on screen (red)
       });
-      c.addEventListener("dblclick",function(ev){ if(ev.target.closest("button")) return; arm(it.id,0); take(); });
+      c.addEventListener("dblclick",function(ev){ if(ev.target.closest("button")) return; var sr=ev.target.closest(".sliderow"); arm(it.id, sr?(parseInt(sr.getAttribute("data-slide"),10)||0):0); take(); });
       (function(){ var fl=c.querySelector(".flyerlist"); if(!fl) return;
         fl.querySelectorAll(".fr-name").forEach(function(inp){
           inp.addEventListener("click",function(ev){ ev.stopPropagation(); });
@@ -1110,7 +1192,23 @@ body.output #app{display:none}
       })();
       host.appendChild(c);
     });
+    syncCollapseAllBtn();
     updateStorageMeter();
+  }
+  // one-line preview of a slide for the collapsible text-slide list (prayer points, verses, chunks, notice lines)
+  function slideListText(sl){
+    if(!sl) return "Slide";
+    switch(sl.kind){
+      case "scripture": return sl.ref || (sl.text ? String(sl.text).slice(0,70) : "Scripture");
+      case "prayer":    return sl.text || "Prayer point";
+      case "song":      return (sl.section || "Verse") + (sl.lines && sl.lines[0] ? " · "+sl.lines[0] : "");
+      case "songintro": return sl.label || sl.title || "Opener";
+      case "announce":  return sl.title || (sl.body && sl.body.length ? sl.body.join(" · ") : "Notice");
+      case "title":     return (sl.title || "Title") + (sl.subtitle ? " · "+sl.subtitle : "");
+      case "lower":     return (sl.name || "Name") + (sl.role ? " · "+sl.role : "");
+      case "image":     return sl.name || sl.caption || "Photo";
+      default:          return sl.kind || "Slide";
+    }
   }
   function updateLiveLabel(s){
     var lbl = s.kind==="scripture"? s.ref :
@@ -1140,6 +1238,68 @@ body.output #app{display:none}
   // ===================================================================
   // CONTROL UI (built in JS to keep the shell small)
   // ===================================================================
+  // Drag-to-resize the three operator columns (left compose / middle order / right program).
+  // Left & right widths are stored CSS vars; the middle (1fr) absorbs the rest. Widths persist
+  // in ss-layout and are clamped so no column can collapse. Purely an operator-layout convenience —
+  // it never changes the projected 1920x1080 output, which is always scaled to fit its pane.
+  function setupColumnResizers(){
+    try{
+      var cols=document.querySelector(".cols");
+      if(!cols || cols.querySelector(".coldiv")) return;   // missing, or already set up
+      var mid=cols.querySelector(".col.mid"), right=cols.querySelector(".col.right");
+      if(!mid || !right) return;
+      var DEF_L=320, DEF_R=360, MIN=220, MIN_MID=280, DIV=8;
+      function num(v,def){ v=parseFloat(v); return (isFinite(v)&&v>=MIN)?v:def; }
+      var saved={}; try{ saved=JSON.parse(localStorage.getItem("ss-layout")||"{}")||{}; }catch(e){}
+      // prefL/prefR = the operator's DESIRED widths (what we persist). The APPLIED widths are
+      // re-derived from these by fit() each time, clamped to the current viewport WITHOUT mutating
+      // the preference — so shrinking then re-widening the window restores the chosen widths.
+      var prefL=num(saved.l,DEF_L), prefR=num(saved.r,DEF_R);
+      function avail(){ return Math.max(0, cols.clientWidth - 2*DIV); }
+      function rescalePreviews(){ ["#livePrev","#nextPrev","#localStage"].forEach(function(s){ var elp=$(s); if(elp) scaleStage(elp); }); }
+      function fit(){
+        var a=avail(), ms=MIN, mm=MIN_MID;
+        // too little room to honour both side-mins plus the middle-min: shrink the mins proportionally
+        if(a < 2*MIN + MIN_MID){ var k=a/(2*MIN+MIN_MID); ms=MIN*k; mm=MIN_MID*k; }
+        var L=Math.max(ms, Math.min(prefL, Math.max(ms, a - ms - mm)));
+        var R=Math.max(ms, Math.min(prefR, Math.max(ms, a - L - mm)));
+        cols.style.setProperty("--col-l",Math.round(L)+"px");
+        cols.style.setProperty("--col-r",Math.round(R)+"px");
+        rescalePreviews();   // the right column holds the live/next previews — refit their scale
+      }
+      function save(){ try{ localStorage.setItem("ss-layout",JSON.stringify({l:Math.round(prefL),r:Math.round(prefR)})); }catch(e){} }
+      var d1=el("div","coldiv"), d2=el("div","coldiv");
+      d1.title=d2.title="Drag to resize this column — double-click to reset";
+      d1.setAttribute("role","separator"); d2.setAttribute("role","separator");
+      d1.setAttribute("aria-label","Resize the left column"); d2.setAttribute("aria-label","Resize the right column");
+      cols.insertBefore(d1, mid);
+      cols.insertBefore(d2, right);
+      cols.classList.add("resizable");
+      fit();
+      // Track the drag on WINDOW (not the 8px handle) and tear down on pointerup/cancel/blur, so a
+      // lost pointer-capture can never strand the grid in .resizing (global user-select:none).
+      function drag(divEl, getPref, setPref, sign, maxFn){
+        divEl.addEventListener("pointerdown",function(e){
+          e.preventDefault();
+          var sx=e.clientX, sp=getPref(), moved=false;
+          divEl.classList.add("drag"); cols.classList.add("resizing");
+          function move(ev){ moved=true; var w=sp+sign*(ev.clientX-sx); w=Math.max(MIN, Math.min(w, maxFn())); setPref(w); fit(); }
+          function up(){ window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); window.removeEventListener("blur",up); divEl.classList.remove("drag"); cols.classList.remove("resizing"); if(moved) save(); }
+          window.addEventListener("pointermove",move);
+          window.addEventListener("pointerup",up);
+          window.addEventListener("pointercancel",up);
+          window.addEventListener("blur",up);
+        });
+      }
+      drag(d1, function(){return prefL;}, function(w){prefL=w;}, 1,  function(){ return Math.max(MIN, avail()-prefR-MIN_MID); });
+      drag(d2, function(){return prefR;}, function(w){prefR=w;}, -1, function(){ return Math.max(MIN, avail()-prefL-MIN_MID); });
+      d1.addEventListener("dblclick",function(){ prefL=DEF_L; fit(); save(); });
+      d2.addEventListener("dblclick",function(){ prefR=DEF_R; fit(); save(); });
+      // Re-fit on viewport change through the ONE already-guarded window 'resize' handler (buildUI
+      // globals), not a per-build listener — expose the current fit() so re-running never leaks one.
+      setupColumnResizers._fit = fit;
+    }catch(e){}
+  }
   function buildUI(){
     var app = $("#app");
     app.innerHTML =
@@ -1198,7 +1358,7 @@ body.output #app{display:none}
     +         '<div class="hint">Select several at once to build a photo line-up — each becomes a slide you click through. Originals are kept crisp (only huge images are shrunk, to 2560px). Save a set in the library to reuse it next week without re-uploading. Made a flyer in Canva? Export PNG/JPG and drop it here.</div>')
     +   '</div>'
     +   '<div class="col mid">'
-    +     '<div class="svc-head"><h2>Order of service</h2><button class="btn sm ghost" id="btnClear">Clear all</button></div>'
+    +     '<div class="svc-head"><h2>Order of service</h2><div class="svc-head-btns"><button class="btn sm ghost" id="btnCollapseAll" style="display:none">Collapse all</button><button class="btn sm ghost" id="btnClear">Clear all</button></div></div>'
     +     '<div id="svcEmpty" class="svc-empty">Nothing queued yet. Add scripture, a prayer point, a notice or a song on the left and it lines up here. Tap a cue to cue it up (yellow), then press <b>Take</b> to show it (red). <a href="#" id="loadSample">Load a sample service</a></div>'
     +     '<div id="svcList"></div>'
     +   '</div>'
@@ -1207,9 +1367,9 @@ body.output #app{display:none}
     +     '<div class="onscreen-bar"><span class="os-k">● ON SCREEN</span><span id="liveLabel" class="os-label">—</span><button class="btn sm ghost" id="btnUndo" title="Put the last slide back on screen (Ctrl+Z)">↩ Undo</button></div>'
     +     '<div class="preview-wrap"><div class="screen live"><div class="stage-scaler" id="livePrev"></div></div></div>'
     +     '<button class="btn primary big" id="btnNext" title="Put the previewed (yellow) slide on the big screen — Enter" style="width:100%;justify-content:center;margin:8px 0 10px">Take to screen ⏎</button>'
-    +     '<div class="preview-wrap"><div class="plabel"><span class="dot next"><b></b> Up next — preview <span id="nextLabel" class="nextq"></span></span><span class="prevscrub"><button class="btn sm" id="btnPrev" title="Preview the previous slide (←)" aria-label="Preview the previous slide">‹</button><button class="btn sm" id="btnFwd" title="Preview the next slide (→)" aria-label="Preview the next slide">›</button></span></div><div class="screen next"><div class="stage-scaler" id="nextPrev"></div><div id="nextEmpty" class="svc-empty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0">—</div></div></div>'
+    +     '<div class="preview-wrap"><div class="plabel"><span class="dot next"><b></b> Up next — preview <span id="nextLabel" class="nextq"></span></span><span class="prevscrub"><button class="btn sm" id="btnPrev" title="Step back within this group (←)" aria-label="Step back within this group">‹</button><button class="btn sm" id="btnFwd" title="Step forward within this group (→)" aria-label="Step forward within this group">›</button></span></div><div class="screen next"><div class="stage-scaler" id="nextPrev"></div><div id="nextEmpty" class="svc-empty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0">—</div></div></div>'
     +     '<button class="btn ghost" id="btnHere" style="width:100%;justify-content:center;margin-top:8px">⛶ Present on this screen (fullscreen)</button>'
-    +     '<div class="kbd">Shortcuts: <kbd>Enter</kbd> take to screen · <kbd>←</kbd>/<kbd>→</kbd> preview slides · <kbd>↑</kbd>/<kbd>↓</kbd> preview cues · <kbd>B</kbd> blackout · <kbd>L</kbd> standby · <kbd>Ctrl+Z</kbd> undo · <kbd>F</kbd> fullscreen</div>'
+    +     '<div class="kbd">Shortcuts: <kbd>Enter</kbd> take to screen · <kbd>←</kbd>/<kbd>→</kbd> within a group (on screen once live) · <kbd>↑</kbd>/<kbd>↓</kbd> between groups · <kbd>B</kbd> blackout · <kbd>L</kbd> standby · <kbd>Ctrl+Z</kbd> undo · <kbd>F</kbd> fullscreen</div>'
     +   '</div>'
     + '</div>'
     + '<div id="localStage" class="stage-scaler"></div><button class="btn" id="localExit" style="display:none">✕ Exit</button>'
@@ -1310,12 +1470,20 @@ body.output #app{display:none}
     $("#imgNow").onclick=function(){ if(makeImageCue._busy) return; makeImageCue._busy=true; makeImageCue(function(c){ makeImageCue._busy=false; if(c){items.push(c);saveService();renderCues();arm(c.id,0);resetImg();toast("Cued up next — press Take to show it.");} }); };
     $("#flyLib").onclick=function(){ var pop=$("#flyerPop"); if(pop.style.display==="none"){ buildFlyerPop(); } else { pop.style.display="none"; } };
 
-    $("#btnNext").onclick=take; $("#btnPrev").onclick=function(){previewStep(-1);}; $("#btnFwd").onclick=function(){previewStep(1);};
+    $("#btnNext").onclick=take; $("#btnPrev").onclick=function(){stepWithin(-1);}; $("#btnFwd").onclick=function(){stepWithin(1);};
     $("#btnBlack").onclick=blackout; $("#btnLogo").onclick=showLogo;
     $("#btnUndo").onclick=undoLive;
+    setupColumnResizers();
     $("#btnGoLive").onclick=openOutput;
     $("#btnHere").onclick=presentHere;
     $("#btnClear").onclick=function(){ if(confirm("Clear the whole order of service?")){ items=[]; armed=null; saveService(); mode="logo"; refreshLive(); } };
+    var _bca=$("#btnCollapseAll"); if(_bca) _bca.onclick=function(){
+      var ids=collapsibleGroupIds(); if(!ids.length) return;
+      var anyOpen=ids.some(function(id){ return !collapsedGroups.has(id); });
+      if(anyOpen){ ids.forEach(function(id){ collapsedGroups.add(id); }); }
+      else { ids.forEach(function(id){ collapsedGroups["delete"](id); }); }
+      saveCollapsed(); renderCues();
+    };
     var _ls=$("#loadSample"); if(_ls) _ls.onclick=function(e){ e.preventDefault(); items=sampleService(); armed=null; saveService(); renderCues(); toast("Loaded a sample service — tap a cue, then Take."); };
     // (Bible version, Save/Open, Captions, Install and the storage meter now live in the Setup popover)
 
@@ -1450,15 +1618,15 @@ body.output #app{display:none}
         var _ae=document.activeElement, _tg=e.target; if(/^(INPUT|TEXTAREA|SELECT)$/.test((_ae&&_ae.tagName)||"") || (_tg&&_tg.closest&&_tg.closest("input,textarea,select"))) return;
         if((e.ctrlKey||e.metaKey)&&(e.key==="z"||e.key==="Z")){ e.preventDefault(); undoLive(); return; }
         if(e.key==="Enter"){e.preventDefault();take();}
-        else if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();previewStep(1);}
-        else if(e.key==="ArrowLeft"){e.preventDefault();previewStep(-1);}
+        else if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();stepWithin(1);}
+        else if(e.key==="ArrowLeft"){e.preventDefault();stepWithin(-1);}
         else if(e.key==="ArrowDown"){e.preventDefault();previewCue(1);}
         else if(e.key==="ArrowUp"){e.preventDefault();previewCue(-1);}
         else if(e.key==="b"||e.key==="B"){blackout();}
         else if(e.key==="l"||e.key==="L"){showLogo();}
         else if(e.key==="f"||e.key==="F"){presentHere();}
       });
-      window.addEventListener("resize",function(){ ["#livePrev","#nextPrev","#localStage"].forEach(function(s){var el=$(s);if(el)scaleStage(el);}); });
+      window.addEventListener("resize",function(){ if(setupColumnResizers._fit) setupColumnResizers._fit(); ["#livePrev","#nextPrev","#localStage"].forEach(function(s){var el=$(s);if(el)scaleStage(el);}); });
       window.addEventListener("beforeunload",function(){ try{if(outWin&&!outWin.closed)outWin.close();}catch(e){} });
       // respond to output window saying hello -> push current state (and warn on version mismatch)
       function onHello(e){ if(e.data&&e.data.type==="hello"){ if(e.data.ver && e.data.ver!==APP_VER) toast("The projector window is a different version — reload both windows to sync."); post({type:"brand",brand:brand}); pushLive(currentSlide()); } }
@@ -1980,6 +2148,7 @@ body.output #app{display:none}
     cbEverLive=true;   // a live node now exists in this room
     if(L.by===cbUid){ cbDriver=null; cbStatus(); return; }   // our own echo
     cbDriver = L.byName || "a teammate";
+    walkLive=false;   // we adopted a TEAMMATE's slide — ←/→ now preview (yellow); taking the screen back needs a deliberate Enter/Take (never a bare arrow)
     cbApplying=true;
     mode = L.mode || "logo";
     if(L.itemId!=null){ live.itemId=L.itemId; live.slideIdx=L.slideIdx||0; }
