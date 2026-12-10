@@ -94,7 +94,7 @@ input[type=file].txt{padding:7px;font-size:12px}
 .cue.collapsed .flyerlist,.cue.collapsed .slidelist{display:none}
 .svc-head-btns{display:flex;gap:6px;align-items:center}
 /* text-slide list (prayer points, hymn verses, scripture chunks, notice lines) — click a row to cue that slide */
-.slidelist{flex-basis:100%;display:flex;flex-direction:column;gap:4px;margin-top:5px}
+.slidelist{flex-basis:100%;min-width:0;display:flex;flex-direction:column;gap:4px;margin-top:5px}
 .sliderow{display:flex;align-items:center;gap:8px;padding:5px 8px;background:#0e1116;border:1px solid var(--line);border-radius:8px;cursor:pointer;transition:border-color .12s,background .12s}
 .sliderow:hover{border-color:var(--gold-soft);background:#12151b}
 .sliderow .sl-n{flex:none;width:18px;height:18px;border-radius:50%;background:#23232b;color:var(--muted);font-size:10px;font-weight:700;display:grid;place-items:center}
@@ -1212,7 +1212,7 @@ body.output #app{display:none}
         textlist='<div class="slidelist">'+it.slides.map(function(sl,si){
           var slv=(mode==="slide" && live.itemId===it.id && live.slideIdx===si);
           var slc=!!(armed && armed.itemId===it.id && armed.slideIdx===si);
-          return '<div class="sliderow'+(slv?" live":"")+(slc?" cued":"")+'" data-slide="'+si+'" title="Cue this slide (yellow) — then Take">'
+          return '<div class="sliderow'+(slv?" live":"")+(slc?" cued":"")+'" data-slide="'+si+'" title="'+esc(slideListText(sl))+' — cue (yellow), then Take">'
             +'<span class="sl-n">'+(si+1)+'</span>'
             +'<span class="sl-t">'+esc(slideListText(sl))+'</span>'
             +'</div>';
