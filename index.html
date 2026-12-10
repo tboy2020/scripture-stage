@@ -267,6 +267,24 @@ input[type=file].txt{padding:7px;font-size:12px}
 
 /* ---------- CONGREGATIONAL-HYMN OPENER ---------- */
 .sl-introbox{display:inline-block;border:2px solid rgba(255,255,255,.72);font-size:34px;font-weight:600;letter-spacing:10px;text-transform:uppercase;color:#fff;padding:14px 36px;margin-bottom:46px;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+/* combined prayer + scripture slide (HQ "Far Above" look) */
+.sl-kicker.pill{display:inline-block;background:var(--gold);color:#3a2a00;border-radius:999px;padding:12px 34px;letter-spacing:6px;text-shadow:none}
+.safe.prayerfull .sl-kicker.pill{margin-bottom:0}   /* plain prayer keeps the base 40px gap; space-between handles the combined slide */
+.safe.prayerfull{justify-content:space-between}
+.safe.prayerfull .prayermid{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0}
+.safe.prayerfull .sl-big{margin:0;max-width:1536px}
+.sl-prayerfoot{width:100%;max-width:1536px;display:flex;align-items:center;gap:30px;border:2px solid rgba(240,197,74,.72);border-radius:22px;padding:22px 32px;box-sizing:border-box}
+.sl-bookicon{flex:none;width:94px;height:94px}
+.bookanim{width:94px;height:94px;display:block}
+.bk-ring{fill:none;stroke:var(--gold);stroke-width:2.2}
+.bk-l,.bk-r{fill:var(--gold);opacity:.92}
+.bk-spine{stroke:#2a0a14;stroke-width:3}
+.bk-r{transform-box:fill-box;transform-origin:left center;animation:bookopen 2.4s ease-in-out infinite}
+@keyframes bookopen{0%{transform:scaleX(.05);opacity:.25}45%{transform:scaleX(1);opacity:1}82%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.sl-scrtext{flex:1;min-width:0;font-size:34px;line-height:1.3;font-weight:600;text-align:left;text-shadow:0 2px 10px rgba(0,0,0,.5);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.sl-scrbadge{flex:none;align-self:center;background:rgba(0,0,0,.35);border:2px solid var(--gold);color:var(--gold);font-size:34px;font-weight:800;letter-spacing:2px;padding:10px 26px;border-radius:12px;white-space:nowrap}
+.sl-scrrot{flex:none;align-self:center;color:var(--gold);font-size:22px;letter-spacing:2px;opacity:.9}
+@media (prefers-reduced-motion:reduce){.bk-r{animation:none;opacity:.92;transform:none}}
 .sl-introtitle{font-size:118px;font-weight:800;line-height:1.05;letter-spacing:1px;color:#fff;max-width:1560px;text-shadow:0 5px 22px rgba(0,0,0,.6)}
 
 /* ---------- CHURCH-LOGO WATERMARK ---------- */
@@ -712,6 +730,22 @@ body.output #app{display:none}
     if(!s) return "blank";
     return s.kind||"blank";
   }
+  // open-book glyph for the prayer scripture footer — its right page animates open (left→right), see styles.css .bk-r
+  var BOOK_ANIM_SVG = '<svg viewBox="0 0 60 60" class="bookanim" aria-hidden="true">'
+    + '<circle cx="30" cy="30" r="26" class="bk-ring"/>'
+    + '<path class="bk-l" d="M30 16 Q18 12 8 18 L8 44 Q18 40 30 44 Z"/>'
+    + '<path class="bk-r" d="M30 16 Q42 12 52 18 L52 44 Q42 40 30 44 Z"/>'
+    + '<line x1="30" y1="15" x2="30" y2="44" class="bk-spine"/></svg>';
+  // short book names for the prayer scripture badge (HQ style: "Ecc. 11:7", "1 Thess. 5:16-18")
+  var BOOK_ABBR = {"Genesis":"Gen","Exodus":"Ex","Leviticus":"Lev","Numbers":"Num","Deuteronomy":"Deut","Joshua":"Josh","Judges":"Judg","Ruth":"Ruth","1 Samuel":"1 Sam","2 Samuel":"2 Sam","1 Kings":"1 Kgs","2 Kings":"2 Kgs","1 Chronicles":"1 Chr","2 Chronicles":"2 Chr","Ezra":"Ezra","Nehemiah":"Neh","Esther":"Esth","Job":"Job","Psalm":"Ps","Psalms":"Ps","Proverbs":"Prov","Ecclesiastes":"Ecc","Song of Solomon":"Song","Song of Songs":"Song","Isaiah":"Isa","Jeremiah":"Jer","Lamentations":"Lam","Ezekiel":"Ezek","Daniel":"Dan","Hosea":"Hos","Joel":"Joel","Amos":"Amos","Obadiah":"Obad","Jonah":"Jonah","Micah":"Mic","Nahum":"Nah","Habakkuk":"Hab","Zephaniah":"Zeph","Haggai":"Hag","Zechariah":"Zech","Malachi":"Mal","Matthew":"Matt","Mark":"Mark","Luke":"Luke","John":"John","Acts":"Acts","Romans":"Rom","1 Corinthians":"1 Cor","2 Corinthians":"2 Cor","Galatians":"Gal","Ephesians":"Eph","Philippians":"Phil","Colossians":"Col","1 Thessalonians":"1 Thess","2 Thessalonians":"2 Thess","1 Timothy":"1 Tim","2 Timothy":"2 Tim","Titus":"Titus","Philemon":"Phlm","Hebrews":"Heb","James":"Jas","1 Peter":"1 Pet","2 Peter":"2 Pet","1 John":"1 John","2 John":"2 John","3 John":"3 John","Jude":"Jude","Revelation":"Rev"};
+  function abbrevRef(label){
+    label=String(label||""); if(!label) return label;
+    var best=null;   // longest book name that prefixes the label ("1 John" before "John")
+    for(var k in BOOK_ABBR){ if(label.slice(0,k.length)===k && (label.length===k.length||label.charAt(k.length)===" ") && (!best||k.length>best.length)) best=k; }
+    if(!best) return label;
+    var ab=BOOK_ABBR[best];
+    return (ab===best?ab:ab+".") + label.slice(best.length);   // add a period only when actually shortened
+  }
   function slideInner(s, b){
     b = b||brand;
     if(!s || s.kind==="blank") return "";
@@ -740,8 +774,21 @@ body.output #app{display:none}
         +'<div class="sl-trans">'+esc(s.trans||b.trans||"KJV")+'</div>';
     }
     if(s.kind==="prayer"){
+      var prKick = s.prayerKicker || s.kicker || "Prayer Point";
+      if(s.scripture){
+        var prRot = (s.scrTotal>1) ? '<div class="sl-scrrot">◂ '+s.scrIdx+' of '+s.scrTotal+' ▸</div>' : '';
+        return '<div class="scrim"></div><div class="safe prayerfull">'
+          +'<div class="sl-kicker pill">'+esc(prKick)+'</div>'
+          +'<div class="prayermid"><div class="sl-big">'+esc(s.text||"")+'</div></div>'
+          +'<div class="sl-prayerfoot">'
+          +'<div class="sl-bookicon">'+BOOK_ANIM_SVG+'</div>'
+          +'<div class="sl-scrtext">'+esc(s.scripture.text||"")+'</div>'
+          +'<div class="sl-scrbadge">'+esc(s.scripture.ref||"")+'</div>'
+          + prRot
+          +'</div></div>';
+      }
       return '<div class="scrim"></div><div class="safe">'
-        +'<div class="sl-kicker">'+esc(s.kicker||"Prayer Point")+'</div>'
+        +'<div class="sl-kicker pill">'+esc(prKick)+'</div>'
         +'<div class="sl-big">'+esc(s.text||"")+'</div></div>';
     }
     if(s.kind==="announce"){
@@ -759,8 +806,9 @@ body.output #app{display:none}
     }
     if(s.kind==="song"){
       var sl=(s.lines||[]).map(function(l){return '<div>'+esc(l)+'</div>';}).join("");
+      var slabel = (b.verseBadge!==false && s.pos) ? s.pos : (s.section||"");  // auto "Verse N of M" (default on)
       return '<div class="scrim"></div><div class="safe">'
-        +(s.section?'<div class="sl-songlabel">'+esc(s.section)+'</div>':'')
+        +(slabel?'<div class="sl-songlabel">'+esc(slabel)+'</div>':'')
         +'<div class="sl-lyric">'+sl+'</div></div>'
         +(s.songtitle?'<div class="sl-songtitle">'+esc(s.songtitle)+'</div>':'');
     }
@@ -818,6 +866,12 @@ body.output #app{display:none}
     if(!textEl||!safe) return;
     var size = parseFloat(getComputedStyle(textEl).fontSize);
     var min = 30, guard=0;
+    // combined prayer+scripture: size the prayer text into a FIXED reserved band, so it never overlaps the
+    // footer scripture and keeps ONE constant size as the operator rotates ←/→ through the scriptures
+    if(slide.kind==="prayer" && slide.scripture){
+      while(textEl.scrollHeight > 560 && size>min && guard<120){ size-=4; guard++; textEl.style.fontSize=size+"px"; }
+      return;
+    }
     while(safe.scrollHeight > safe.clientHeight && size>min && guard<120){
       size -= 4; guard++; textEl.style.fontSize = size+"px";
     }
@@ -953,6 +1007,7 @@ body.output #app{display:none}
   // Refresh ONLY the control-screen preview (live preview, Up-next, cues, labels, strips).
   // Arming a cue calls this — it must NOT touch ss-live, the output window, or the room.
   function refreshPreview(){
+    renumber();
     var s=currentSlide();
     renderInto($("#livePrev"), s, brand, curCaption);
     var f=flat();
@@ -971,6 +1026,7 @@ body.output #app{display:none}
   }
   // A real live change: push to the output window + room, then refresh the preview.
   function refreshLive(){
+    renumber();
     pushLive(currentSlide());
     refreshPreview();
     cbPushLive();
@@ -1084,6 +1140,36 @@ body.output #app{display:none}
       live.slideIdx=Math.max(0,Math.min(it.slides.length-1,li)); }
     relabelPhotoCue(it); saveService(); renderCues(); refreshPreview(); if(it.id===live.itemId) cbPushLive();
   }
+  // auto-number prayer cues ("Prayer 1/2/3…") across the order of service, onto each prayer slide
+  function renumberPrayers(){
+    // auto-number only un-named prayers; a prayer with a custom [Label] keeps it; a lone prayer gets no number
+    var autoCount=0;
+    items.forEach(function(it){ if(it.type==="prayer" && !it.customKicker) autoCount++; });
+    var multi = autoCount>1;
+    var n=0;
+    items.forEach(function(it){
+      if(it.type!=="prayer") return;
+      var label;
+      if(it.customKicker){ label=it.customKicker; }
+      else { n++; label = multi ? ("Prayer "+n) : "Prayer"; }
+      (it.slides||[]).forEach(function(sl){ if(sl.kind==="prayer") sl.prayerKicker=label; });
+    });
+  }
+  // auto "Verse N of M" per song cue (counts verses among verses; a chorus/refrain keeps its own label)
+  function renumberSongs(){
+    items.forEach(function(it){
+      if(it.type!=="song") return;
+      var vs=[];
+      (it.slides||[]).forEach(function(sl){ if(sl.kind==="song" && /verse/i.test(sl.section||"") && vs.indexOf(sl.section)<0) vs.push(sl.section); });
+      var total=vs.length;
+      (it.slides||[]).forEach(function(sl){
+        if(sl.kind!=="song") return;
+        if(/verse/i.test(sl.section||"")){ var idx=vs.indexOf(sl.section)+1; sl.pos = total>1 ? ("Verse "+idx+" of "+total) : (sl.section||"Verse"); }
+        else { sl.pos = sl.section||""; }
+      });
+    });
+  }
+  function renumber(){ renumberPrayers(); renumberSongs(); }
   function syncCollapseAllBtn(){
     var b=$("#btnCollapseAll"); if(!b) return;
     var ids=collapsibleGroupIds();
@@ -1094,6 +1180,7 @@ body.output #app{display:none}
     b.title = anyOpen ? "Collapse every multi-slide group to its header" : "Expand every group";
   }
   function renderCues(){
+    renumber();
     var host=$("#svcList"); host.innerHTML="";
     if(!items.length){ $("#svcEmpty").style.display="block"; syncCollapseAllBtn(); updateStorageMeter(); return; }
     $("#svcEmpty").style.display="none";
@@ -1200,7 +1287,7 @@ body.output #app{display:none}
     if(!sl) return "Slide";
     switch(sl.kind){
       case "scripture": return sl.ref || (sl.text ? String(sl.text).slice(0,70) : "Scripture");
-      case "prayer":    return sl.text || "Prayer point";
+      case "prayer":    return sl.scripture ? (sl.scripture.ref + " · " + String(sl.text||"").slice(0,22)) : (sl.text || "Prayer point");
       case "song":      return (sl.section || "Verse") + (sl.lines && sl.lines[0] ? " · "+sl.lines[0] : "");
       case "songintro": return sl.label || sl.title || "Opener";
       case "announce":  return sl.title || (sl.body && sl.body.length ? sl.body.join(" · ") : "Notice");
@@ -1214,7 +1301,7 @@ body.output #app{display:none}
     var lbl = s.kind==="scripture"? s.ref :
               s.kind==="logo"? "Logo / holding" :
               s.kind==="blank"? "Blackout" :
-              s.kind==="prayer"? "Prayer point" :
+              s.kind==="prayer"? ((s.prayerKicker||"Prayer point")+(s.scripture?(" · "+s.scripture.ref):"")) :
               s.kind==="title"? (s.title||"Title") :
               s.kind==="announce"? (s.title||"Notice") :
               s.kind==="songintro"? ((s.title||"Hymn")+" · opener") :
@@ -1261,8 +1348,11 @@ body.output #app{display:none}
         var a=avail(), ms=MIN, mm=MIN_MID;
         // too little room to honour both side-mins plus the middle-min: shrink the mins proportionally
         if(a < 2*MIN + MIN_MID){ var k=a/(2*MIN+MIN_MID); ms=MIN*k; mm=MIN_MID*k; }
-        var L=Math.max(ms, Math.min(prefL, Math.max(ms, a - ms - mm)));
-        var R=Math.max(ms, Math.min(prefR, Math.max(ms, a - L - mm)));
+        var room=Math.max(2*ms, a-mm);   // width the two side columns share, with the middle held at its minimum
+        var L,R;
+        if(prefL+prefR <= room){ L=prefL; R=prefR; }   // both desired widths fit — the middle absorbs the slack
+        // tight: shrink BOTH sides in proportion so either divider still moves the column it's attached to
+        else { L=Math.max(ms, Math.min(room-ms, Math.round(room*prefL/(prefL+prefR)))); R=room-L; }
         cols.style.setProperty("--col-l",Math.round(L)+"px");
         cols.style.setProperty("--col-r",Math.round(R)+"px");
         rescalePreviews();   // the right column holds the live/next previews — refit their scale
@@ -1291,8 +1381,8 @@ body.output #app{display:none}
           window.addEventListener("blur",up);
         });
       }
-      drag(d1, function(){return prefL;}, function(w){prefL=w;}, 1,  function(){ return Math.max(MIN, avail()-prefR-MIN_MID); });
-      drag(d2, function(){return prefR;}, function(w){prefR=w;}, -1, function(){ return Math.max(MIN, avail()-prefL-MIN_MID); });
+      drag(d1, function(){return prefL;}, function(w){prefL=w;}, 1,  function(){ return avail(); });
+      drag(d2, function(){return prefR;}, function(w){prefR=w;}, -1, function(){ return avail(); });
       d1.addEventListener("dblclick",function(){ prefL=DEF_L; fit(); save(); });
       d2.addEventListener("dblclick",function(){ prefR=DEF_R; fit(); save(); });
       // Re-fit on viewport change through the ONE already-guarded window 'resize' handler (buildUI
@@ -1319,8 +1409,8 @@ body.output #app{display:none}
     +         '<textarea id="scrIn" placeholder="John 3:16&#10;Psalm 23&#10;1 Corinthians 13:4-7"></textarea>'
     +         '<div class="row"><button class="btn sm primary" id="scrAdd">Add to service</button><button class="btn sm" id="scrNow">Cue next</button></div>'
     +         '<div class="hint">Type a whole sermon’s list at once — every verse becomes a styled, readable slide (auto-split so nothing is crowded).</div>')
-    +     card("Prayer point","<label class=\"fld\">One point per line</label>"
-    +         '<textarea id="prIn" placeholder="Father, by the power in the blood of Jesus, lift my family far above every limitation this year."></textarea>'
+    +     card("Prayer point","<label class=\"fld\">One point per line. Auto-labels <b>Prayer 1, 2…</b> (just <b>Prayer</b> if there's one). Start a line with <b>[Intercession]</b> or <b>[Service Prayer 1]</b> to name it. Add <b>| Ecc 11:7; Ps 36:9</b> for supporting scripture(s) in a footer (they rotate with ←/→).</label>"
+    +         '<textarea id="prIn" placeholder="[Intercession] Father, thank You for striking encounters with light since Shiloh 2026 began. | Ecc 11:7"></textarea>'
     +         '<div class="row"><button class="btn sm primary" id="prAdd">Add</button><button class="btn sm" id="prNow">Cue next</button></div>')
     +     card("Announcement / flyer","<label class=\"fld\">Heading</label><input class=\"txt\" id=\"anT\" placeholder=\"Shiloh Thanksgiving\">"
     +         '<label class="fld">Lines</label><textarea id="anB" placeholder="Sunday 9:00 AM&#10;Faith Tabernacle, Columbus&#10;Come expectant"></textarea>'
@@ -1647,9 +1737,36 @@ body.output #app{display:none}
   }
   function prayerCues(block){
     return String(block||"").split(/\n+/).map(function(l){return l.trim();}).filter(Boolean).map(function(l){
-      var slides=chunkWords(l,30).map(function(p){return {kind:"prayer",text:p,kicker:"Prayer Point"};});
-      return {id:uid(),type:"prayer",label:l.length>42?l.slice(0,42)+"…":l,sub:slides.length>1?slides.length+" slides":"",slides:slides};
-    });
+      var ci=l.indexOf("|");                           // split on the FIRST | only, so the refs keep their ; / , separators
+      var ptext=(ci<0? l : l.slice(0,ci)).trim();
+      var refsStr=(ci<0? "" : l.slice(ci+1)).trim().replace(/\s*\|\s*/g,"; ");   // after the first | = scripture(s); any further | chains them like ;
+      var customKicker=null;
+      var km=ptext.match(/^\[(.+?)\]\s*([\s\S]*)$/);   // optional [Label] names the prayer (Intercession, Service Prayer 1…)
+      if(km){ customKicker=km[1].trim(); ptext=km[2].trim(); }
+      if(!ptext) return null;                          // a prayer point needs words — skip a blank or label-only / scripture-only line
+      var scrs=[];
+      if(refsStr){
+        try{
+          SS.parseReferenceList(refsStr).forEach(function(e){
+            if(!e.ref) return;
+            var p=SS.getPassage(curBible(), e.ref); if(!p.ok) return;
+            var txt=(p.verses&&p.verses.length)? p.verses.map(function(v){return v.text;}).join(" ") : "";
+            if(txt.length>180) txt=txt.slice(0,180).replace(/\s+\S*$/,"")+"…";
+            var full=p.label||e.raw||"";
+            scrs.push({ref:abbrevRef(full), full:full, text:txt, trans:brand.trans});   // ref = short badge, full = kept for re-translation
+          });
+        }catch(e){}
+      }
+      var slides;
+      if(scrs.length){   // one slide per scripture — prayer text stays, footer rotates (←/→)
+        slides=scrs.map(function(sc,i){ return {kind:"prayer", text:ptext, kicker:"Prayer Point", scripture:sc, scrIdx:i+1, scrTotal:scrs.length}; });
+      } else {
+        slides=chunkWords(ptext,30).map(function(p){ return {kind:"prayer", text:p, kicker:"Prayer Point"}; });
+      }
+      return {id:uid(), type:"prayer", label:ptext.length>42?ptext.slice(0,42)+"…":ptext,
+              sub: scrs.length?(scrs.length+" scripture"+(scrs.length>1?"s":"")):(slides.length>1?slides.length+" slides":""),
+              customKicker:customKicker||undefined, slides:slides};
+    }).filter(Boolean);
   }
   function announceCue(t,b){
     var lines=String(b||"").split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);
@@ -1667,16 +1784,19 @@ body.output #app{display:none}
   // ----- songs / hymns -----
   function parseSong(text){
     var blocks=String(text||"").replace(/\r/g,"").split(/\n\s*\n/);
-    var sections=[];
+    var raw=[], maxV=0;
     blocks.forEach(function(bl){
       var ls=bl.split("\n").map(function(x){return x.trim();}).filter(Boolean);
       if(!ls.length) return;
       var name="", m=ls[0].match(/^\[(.+)\]$/);
       if(m){ name=m[1].trim(); ls=ls.slice(1); }
       if(!ls.length) return;
-      sections.push({name:name, lines:ls});
+      var ev=name.match(/^verse\s*(\d+)/i);             // remember explicit [Verse N] numbers…
+      if(ev){ var n=parseInt(ev[1],10); if(n>maxV) maxV=n; }
+      raw.push({name:name, lines:ls});
     });
-    return sections;
+    var v=maxV;                                          // …so auto-named stanzas continue past them and never collide
+    return raw.map(function(sec){ if(!sec.name){ sec.name="Verse "+(++v); } return sec; });
   }
   function songCue(title, text, opts){
     title=(title||"").trim(); opts=opts||{};
@@ -1913,6 +2033,21 @@ body.output #app{display:none}
   function retranslate(){
     var B=curBible(), changed=0;
     items.forEach(function(it){
+      if(it.type==="prayer"){   // re-look-up any scriptures baked into prayer footers so the whole service switches
+        var any=false;
+        (it.slides||[]).forEach(function(sl){
+          if(!sl.scripture) return;
+          var pr=SS.parseReference(sl.scripture.full||sl.scripture.ref); if(!pr) return;
+          var pp=SS.getPassage(B, pr); if(!pp.ok) return;
+          var t=(pp.verses&&pp.verses.length)? pp.verses.map(function(v){return v.text;}).join(" ") : "";
+          if(t.length>180) t=t.slice(0,180).replace(/\s+\S*$/,"")+"…";
+          var fl=pp.label||sl.scripture.full||sl.scripture.ref;
+          sl.scripture.text=t; sl.scripture.trans=brand.trans; sl.scripture.full=fl; sl.scripture.ref=abbrevRef(fl);
+          any=true;
+        });
+        if(any) changed++;
+        return;
+      }
       if(it.type!=="scripture") return;
       var ref=SS.parseReference(it.label); if(!ref) return;
       var p=SS.getPassage(B, ref); if(!p.ok) return;
