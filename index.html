@@ -18,7 +18,7 @@
 :root{
   --bg:#0A0A0C; --panel:#141418; --panel-2:#1c1c22; --line:#2a2a32;
   --ink:#ffffff; --muted:#a8a8b3; --gold:#E8C66A; --gold-soft:#C9A24A; --gold-ink:#7a5e1f;
-  --live:#e0564e; --ok:#54c98a; --radius:14px;
+  --live:#e0564e; --cue:#f2c230; --ok:#54c98a; --radius:14px;
   --ui:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
   --stage-font:"Segoe UI","Helvetica Neue",Arial,"Open Sans",sans-serif;
 }
@@ -66,7 +66,7 @@ textarea{min-height:52px;line-height:1.35}
 .svc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .svc-head h2{margin:0;font-size:14px;letter-spacing:.3px}
 #svcList{display:flex;flex-direction:column;gap:7px}
-.cue{display:flex;align-items:center;gap:9px;padding:9px 10px;background:var(--panel);border:1px solid var(--line);border-radius:11px;cursor:pointer;transition:border-color .12s,background .12s}
+.cue{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:9px 10px;background:var(--panel);border:1px solid var(--line);border-radius:11px;cursor:pointer;transition:border-color .12s,background .12s}
 .cue:hover{border-color:var(--gold-soft)}
 .cue.islive{border-color:var(--live);background:#241012;box-shadow:0 0 0 1px var(--live) inset}
 .cue .badge{font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:3px 6px;border-radius:6px;background:#23232b;color:var(--gold);flex-shrink:0;width:66px;text-align:center}
@@ -80,6 +80,61 @@ input[type=file].txt{padding:7px;font-size:12px}
 .cue .ctl button{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:#111;color:var(--muted);font-size:12px;display:grid;place-items:center}
 .cue .ctl button:hover{color:var(--ink);border-color:var(--gold-soft)}
 .svc-empty{color:var(--muted);font-size:13px;text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:12px}
+/* per-photo thumbnails + delete on a multi-photo announcement cue */
+.cuethumbs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.cuethumb{position:relative;width:56px;height:38px;border-radius:5px;overflow:hidden;border:1px solid #2a2a33}
+.cuethumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cuethumb button{position:absolute;top:1px;right:1px;width:17px;height:17px;line-height:15px;padding:0;font-size:12px;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;border:none;cursor:pointer;display:grid;place-items:center}
+.cuethumb button:hover{background:var(--live)}
+/* device-storage meter in the topbar */
+.stormeter{font-size:11px;color:var(--muted);padding:5px 9px;border:1px solid #23232b;border-radius:8px;align-self:center;white-space:nowrap}
+.stormeter.setuprow{display:block;margin-top:12px;text-align:center}
+
+/* photo strip: reorder (‹ ›) + delete (×) per photo, in any cue that carries photos */
+.cuethumb{width:64px;height:44px}
+.cuethumbctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;background:rgba(0,0,0,.6)}
+.cuethumb .cuethumbctl button{position:static;top:auto;right:auto;width:20px;height:16px;line-height:14px;padding:0;font-size:12px;border:none;border-radius:0;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center}
+.cuethumbctl button[disabled]{opacity:.3;cursor:default}
+.cuethumbctl button[data-del]{color:#ffb4ae}
+.cuethumbctl button:not([disabled]):hover{background:var(--gold-soft);color:#1a1405}
+.cuethumbctl button[data-del]:hover{background:var(--live);color:#fff}
+
+/* red = ON SCREEN, yellow = cued up next (broadcast tally convention) */
+.onscreen-bar{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:7px 11px;border-radius:10px;background:#241012;border:1px solid var(--live)}
+.onscreen-bar .os-k{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--live);white-space:nowrap}
+.onscreen-bar .os-label{flex:1;font-size:14px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btnUndo{flex-shrink:0}
+.onair-strip{align-items:center;gap:8px;margin-bottom:8px;padding:7px 11px;border-radius:10px;font-size:12px;font-weight:700;background:#241012;border:1px solid var(--live);color:#ffd9d4}
+.onair-strip b{color:#fff}
+.onair-strip.standby{background:#13161c;border-color:#2a2f3a;color:#8b93a7;font-weight:600}
+.screen.next{border-color:var(--cue)}
+.dot.next b{background:var(--cue)}
+.nextq{color:var(--cue);font-weight:700}
+.btn.big{font-size:15px;padding:12px 16px}
+.cuetag{font-size:8px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:5px;margin-left:7px;vertical-align:middle}
+.cuetag.live{background:var(--live);color:#fff}
+.cuetag.next{background:var(--cue);color:#241a00}
+.cue.isarmed{border-color:var(--cue);background:#232010;box-shadow:0 0 0 1px var(--cue) inset}
+#btnBlack.latched{background:var(--live);border-color:#c23;color:#fff}
+#btnLogo.active{border-color:var(--gold-soft);color:var(--gold)}
+
+/* Setup popover (service setup lives here, off the live bar) */
+.setuppop{position:fixed;top:56px;right:14px;z-index:400;width:320px;max-width:calc(100vw - 28px);max-height:calc(100vh - 76px);overflow:auto;background:var(--panel);border:1px solid var(--gold-soft);border-radius:14px;padding:12px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.setuppop .fld2{display:block;font-size:11px;color:var(--muted);margin:2px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+.stormeter.caution{color:#f0c674;border-color:#5a4a1f}
+.stormeter.warn{color:#ff8f8f;border-color:#5a1f1f}
+/* team collaboration panel */
+.collabpop{position:fixed;top:56px;right:14px;z-index:400;width:330px;max-width:calc(100vw - 28px);max-height:calc(100vh - 76px);overflow:auto;background:var(--panel);border:1px solid var(--gold-soft);border-radius:14px;padding:14px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.collabhd{font-size:14px;font-weight:800;color:var(--gold);margin-bottom:4px}
+.collabsec{font-size:12px;color:var(--muted);line-height:1.45;margin:6px 0}
+.collabor{font-size:11px;color:var(--muted);text-align:center;margin:12px 0 6px;text-transform:uppercase;letter-spacing:1px}
+.collabmsg{font-size:12px;color:var(--gold);min-height:16px;margin-top:8px}
+.fld2{display:block;font-size:11px;color:var(--muted);margin:8px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+.roomcode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:800;color:#fff;letter-spacing:3px;background:#23232b;padding:2px 10px;border-radius:7px;margin-left:4px}
+.collabmembers ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.collabmembers li{font-size:12px;background:#1c1c22;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:#ddd}
+.collabmembers .you{color:var(--gold)}
+#btnCollab.live{background:var(--live);border-color:#c23;color:#fff}
 
 /* right: live + next previews */
 .preview-wrap{margin-bottom:12px}
@@ -549,6 +604,9 @@ body.output #app{display:none}
   function uid(){return "c"+(uid._n=(uid._n||0)+1)+"_"+Math.floor(performance.now());}
   function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){ if(document.getElementById("toast")) toast("⚠ Storage is full — that didn’t save. Export your song library or use fewer flyer photos, then try again."); return false;}}
   function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+  // how much of this browser's ~5 MB localStorage the app is using (mostly flyer photos)
+  function storageBytes(){ var n=0; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); var v=localStorage.getItem(k)||""; n+=(k.length+v.length)*2; } }catch(e){} return n; }
+  function updateStorageMeter(){ var m=document.getElementById("storMeter"); if(!m) return; var b=storageBytes(); m.textContent="📦 "+(b/1048576).toFixed(b<1048576?2:1)+" MB"; m.classList.toggle("warn", b>4*1048576); m.classList.toggle("caution", b>3*1048576 && b<=4*1048576); }
 
   // ---------- brand ----------
   // Normalize a brand object: fill defaults + migrate the legacy 'look' key to 'bg'. Run at init AND
@@ -784,8 +842,10 @@ body.output #app{display:none}
   if(!items){ items = sampleService(); }
   var live = { itemId:null, slideIdx:0 };  // what's currently live
   var mode = "logo"; // logo | blank | slide
+  var armed = null;      // {itemId,slideIdx} the operator queued to Take next; null = follow the service order
+  var undoState = null;  // one-level undo of the live slide
 
-  function saveService(){ if(!store("ss-service", items)) toast("Working in memory — too big to save on disk (large image). Still fully usable this session; use Save to keep it as a file."); }
+  function saveService(){ if(!store("ss-service", items)) toast("Working in memory — too big to save on disk (large image). Still fully usable this session; use Save to keep it as a file."); cbPushDoc(); }
 
   function flat(){ // flattened slide list across items, in order
     var out=[];
@@ -799,7 +859,7 @@ body.output #app{display:none}
   }
 
   // ----- live control -----
-  function post(msg){ if(ch) ch.postMessage(msg); try{ if(outWin && !outWin.closed) outWin.postMessage(msg,"*"); }catch(e){} }
+  function post(msg){ if(ch) ch.postMessage(msg); try{ if(outWin && !outWin.closed) outWin.postMessage(msg,"*"); }catch(e){} if(msg && msg.type==="brand") cbPushDoc(); }
   function pushLive(slide, caption){
     store("ss-live", {slide:slide, brand:brand, caption:(caption!=null?caption: curCaption)});
     post({type:"show", slide:slide});
@@ -812,29 +872,71 @@ body.output #app{display:none}
     if(i<0) return {kind:"logo"};
     return f[i].slide;
   }
-  function refreshLive(){
+  // Refresh ONLY the control-screen preview (live preview, Up-next, cues, labels, strips).
+  // Arming a cue calls this — it must NOT touch ss-live, the output window, or the room.
+  function refreshPreview(){
     var s=currentSlide();
-    pushLive(s);
     renderInto($("#livePrev"), s, brand, curCaption);
-    // next preview
-    var nxt=null;
-    if(mode==="slide"){ var f=flat(), i=liveFlatIndex(); if(i>=0 && i+1<f.length) nxt=f[i+1].slide; }
+    var f=flat();
+    // drop a stale armed pointer (its cue was deleted) so the "· cued" label can't lie
+    if(armed){ var hit=false; for(var k=0;k<f.length;k++){ if(f[k].itemId===armed.itemId && f[k].slideIdx===armed.slideIdx){ hit=true; break; } } if(!hit) armed=null; }
+    // "Up next" = what a Take will put on screen (the armed cue, else the next in the order)
+    var ai=armedFlat();
+    var nxt=(ai>=0 && ai<f.length)? f[ai].slide : null;
     renderInto($("#nextPrev"), nxt||{kind:"blank"}, brand, "");
     $("#nextEmpty").style.display = nxt? "none":"block";
+    var nl=$("#nextLabel"); if(nl) nl.textContent=(armed && ai>=0)?"· cued":"";
     renderCues();
     updateLiveLabel(s);
+    updateLiveButtons();
+    updateOnAir();
   }
+  // A real live change: push to the output window + room, then refresh the preview.
+  function refreshLive(){
+    pushLive(currentSlide());
+    refreshPreview();
+    cbPushLive();
+  }
+  function updateLiveButtons(){
+    var bl=$("#btnBlack"); if(bl){ var on=(mode==="blank"); bl.classList.toggle("latched",on); bl.textContent=on?"● BLACKOUT ON":"Blackout"; }
+    var lg=$("#btnLogo"); if(lg) lg.classList.toggle("active", mode==="logo");
+  }
+  function updateOnAir(){
+    var s=$("#onAirStrip"); if(!s) return;
+    if(!cbRoom){ s.style.display="none"; return; }
+    s.style.display="flex";
+    if(cbDriver){ s.className="onair-strip other"; s.innerHTML='🔴 ON AIR — <b>'+esc(cbDriver)+'</b> is on the screen'; return; }
+    if(!cbEverLive){ s.className="onair-strip standby"; s.innerHTML='● In room — no slide sent to the screen yet'; return; }
+    s.className="onair-strip you"; s.innerHTML='🔴 You’re on the screen — your team sees what you send';
+  }
+  function captureUndo(){ undoState={mode:mode, itemId:live.itemId, slideIdx:live.slideIdx, caption:curCaption}; }
+  function undoLive(){ if(!undoState){ toast("Nothing to undo yet."); return; } var u=undoState;
+    if(u.mode==="slide"){ var f=flat(), ok=false; for(var i=0;i<f.length;i++){ if(f[i].itemId===u.itemId && f[i].slideIdx===u.slideIdx){ ok=true; break; } }
+      if(!ok){ undoState=null; toast("Can’t undo — that slide is no longer in the service."); return; } }
+    captureUndo(); mode=u.mode; live.itemId=u.itemId; live.slideIdx=u.slideIdx; curCaption=u.caption; armed=null; refreshLive(); toast("Put the last slide back on screen."); }
   function goToFlat(i){
     var f=flat(); if(i<0||i>=f.length) return;
-    live.itemId=f[i].itemId; live.slideIdx=f[i].slideIdx; mode="slide"; refreshLive();
+    captureUndo();
+    live.itemId=f[i].itemId; live.slideIdx=f[i].slideIdx; mode="slide"; armed=null; refreshLive();
   }
   function goLiveItem(itemId){
     var f=flat(); for(var i=0;i<f.length;i++){ if(f[i].itemId===itemId){ goToFlat(i); return; } }
   }
-  function next(){ if(mode!=="slide"){ var f=flat(); if(f.length){goToFlat(0);} return;} goToFlat(liveFlatIndex()+1); }
+  // ----- Preview → Take: a click/cue only ARMS "Up next" (yellow); only a Take puts it ON SCREEN (red) -----
+  function armedFlat(){
+    var f=flat();
+    if(armed){ for(var i=0;i<f.length;i++){ if(f[i].itemId===armed.itemId && f[i].slideIdx===armed.slideIdx) return i; } }
+    var li=liveFlatIndex();
+    if(mode==="slide"){ return (li>=0 && li+1<f.length)? li+1 : -1; }
+    if(li>=0) return li;      // coming back from Blackout/Standby → resume the slide that was live
+    return f.length? 0 : -1;
+  }
+  function arm(itemId, slideIdx){ armed={itemId:itemId, slideIdx:(slideIdx||0)}; refreshPreview(); }
+  function take(){ var i=armedFlat(); if(i<0) return; armed=null; goToFlat(i); }
+  function next(){ take(); }
   function prev(){ if(mode!=="slide") return; var i=liveFlatIndex(); if(i>0) goToFlat(i-1); }
-  function blackout(){ mode = (mode==="blank"?"slide":"blank"); if(mode==="slide" && liveFlatIndex()<0) mode="logo"; if(mode==="blank"){ curCaption=""; post({type:"caption",text:""}); } refreshLive(); }
-  function showLogo(){ mode="logo"; refreshLive(); }
+  function blackout(){ captureUndo(); mode = (mode==="blank"?"slide":"blank"); if(mode==="slide" && liveFlatIndex()<0) mode="logo"; if(mode==="blank"){ curCaption=""; post({type:"caption",text:""}); } refreshLive(); }
+  function showLogo(){ captureUndo(); mode="logo"; refreshLive(); }
 
   // ----- build slides from inputs -----
   function buildScripture(block){
@@ -854,32 +956,74 @@ body.output #app{display:none}
 
   // ----- cue list render -----
   function badgeText(t){return {scripture:"Scripture",prayer:"Prayer",announce:"Notice",title:"Title",lower:"Name",song:"Song",image:"Image"}[t]||t;}
+  // keep a cue's label/sub honest after a photo is deleted or reordered
+  function relabelPhotoCue(it){
+    var n=it.slides.length;
+    if(it.type==="image"){ var imgs=it.slides.filter(function(s){return s.kind==="image";});
+      it.label=imgs.length>1?(imgs.length+" photos"):((imgs[0]&&imgs[0].caption)||"Photo");
+      it.sub=n>1?(n+" slides"):"1 photo"; }
+    else { it.sub=n+" slide"+(n>1?"s":""); }
+  }
   function renderCues(){
     var host=$("#svcList"); host.innerHTML="";
-    if(!items.length){ $("#svcEmpty").style.display="block"; return; }
+    if(!items.length){ $("#svcEmpty").style.display="block"; updateStorageMeter(); return; }
     $("#svcEmpty").style.display="none";
     items.forEach(function(it,idx){
       var isLive = (mode==="slide" && live.itemId===it.id);
-      var c=el("div","cue"+(isLive?" islive":""));
+      var isArmed = !!(armed && armed.itemId===it.id);
+      var c=el("div","cue"+(isLive?" islive":"")+(isArmed?" isarmed":""));
+      // reorderable + deletable photo strip for ANY cue that carries photos (flyers AND hymn photos)
+      var imgIdxs=(it.slides||[]).map(function(sl,i){return sl.kind==="image"?i:-1;}).filter(function(i){return i>=0;});
+      var thumbs="";
+      if(imgIdxs.length && it.slides.length>1){
+        thumbs='<div class="cuethumbs">'+imgIdxs.map(function(si,pos){
+          return '<span class="cuethumb"><img src="'+esc(it.slides[si].src||"")+'" alt="">'
+            +'<span class="cuethumbctl">'
+            +'<button data-mv="up" data-ph="'+si+'" title="Move photo earlier"'+(pos===0?' disabled':'')+'>‹</button>'
+            +'<button data-mv="dn" data-ph="'+si+'" title="Move photo later"'+(pos===imgIdxs.length-1?' disabled':'')+'>›</button>'
+            +'<button data-del="'+si+'" title="Delete this photo">×</button>'
+            +'</span></span>';
+        }).join("")+'</div>';
+      }
+      var tag = isLive?'<span class="cuetag live">ON SCREEN</span>':(isArmed?'<span class="cuetag next">NEXT</span>':'');
       c.innerHTML='<span class="badge '+it.type+'">'+esc(badgeText(it.type))+'</span>'
-        +'<span class="lbl">'+esc(it.label)+(it.sub?' <span class="sub">'+esc(it.sub)+'</span>':'')+'</span>'
+        +'<span class="lbl">'+esc(it.label)+(it.sub?' <span class="sub">'+esc(it.sub)+'</span>':'')+tag+'</span>'
         +'<span class="ctl">'
         +'<button data-a="up" title="Move up">↑</button>'
         +'<button data-a="dn" title="Move down">↓</button>'
         +'<button data-a="rm" title="Remove">×</button>'
-        +'</span>';
+        +'</span>'+thumbs;
       c.addEventListener("click",function(ev){
         var b=ev.target.closest("button");
-        if(b){ ev.stopPropagation(); var a=b.getAttribute("data-a");
+        if(b){ ev.stopPropagation();
+          var del=b.getAttribute("data-del");
+          if(del!=null){  // delete just this one photo
+            it.slides.splice(parseInt(del,10),1);
+            if(!it.slides.length){ items.splice(idx,1); }
+            else { relabelPhotoCue(it); if(it.id===live.itemId){ var _d=parseInt(del,10); if(_d<live.slideIdx) live.slideIdx--; if(live.slideIdx>it.slides.length-1) live.slideIdx=Math.max(0,it.slides.length-1); } }
+            saveService(); renderCues(); refreshLive(); return;
+          }
+          var mv=b.getAttribute("data-mv");
+          if(mv){  // reorder a photo among the cue's photos
+            var si=parseInt(b.getAttribute("data-ph"),10);
+            var ii=it.slides.map(function(sl,i){return sl.kind==="image"?i:-1;}).filter(function(i){return i>=0;});
+            var pos=ii.indexOf(si), sp=(mv==="up"?pos-1:pos+1);
+            if(pos>=0 && sp>=0 && sp<ii.length){ var A=ii[pos],B=ii[sp],t=it.slides[A]; it.slides[A]=it.slides[B]; it.slides[B]=t;
+              if(it.id===live.itemId){ if(live.slideIdx===A) live.slideIdx=B; else if(live.slideIdx===B) live.slideIdx=A; } }
+            saveService(); renderCues(); refreshLive(); return;
+          }
+          var a=b.getAttribute("data-a");
           if(a==="up"&&idx>0){ items.splice(idx-1,0,items.splice(idx,1)[0]); }
           if(a==="dn"&&idx<items.length-1){ items.splice(idx+1,0,items.splice(idx,1)[0]); }
           if(a==="rm"){ items.splice(idx,1); }
           saveService(); renderCues(); refreshLive(); return;
         }
-        goLiveItem(it.id);
+        arm(it.id, 0);   // a click only CUES it up (yellow) — Take puts it on screen (red)
       });
+      c.addEventListener("dblclick",function(ev){ if(ev.target.closest("button")) return; arm(it.id,0); take(); });
       host.appendChild(c);
     });
+    updateStorageMeter();
   }
   function updateLiveLabel(s){
     var lbl = s.kind==="scripture"? s.ref :
@@ -916,34 +1060,30 @@ body.output #app{display:none}
     + '<div class="brand"><div class="logo-mark" id="logoMark" title="Click to set your church logo (shows as a corner watermark on slides)"></div>'
     +   '<div class="brand-fields"><input id="bName" value="'+esc(brand.name)+'"><input id="bTheme" class="sub" value="'+esc(brand.theme)+'"></div></div>'
     + '<div class="spacer"></div>'
-    + '<select id="transSel" title="Bible version (switches the whole service)" style="width:auto"></select>'
-    + '<button class="btn ghost" id="btnTheme" title="Background theme">🎨 Theme</button>'
-    + '<button class="btn ghost" id="btnInstall" title="Install Scripture Stage as an app on this device">⤓ Install</button>'
-    + '<button class="btn ghost" id="btnCap" title="Live auto-captions (Chrome/Edge, needs internet)">○ Captions</button>'
-    + '<button class="btn ghost" id="btnSave">Save</button>'
-    + '<button class="btn ghost" id="btnLoad">Open</button>'
-    + '<button class="btn" id="btnLogo">Logo</button>'
-    + '<button class="btn" id="btnBlack">Blackout</button>'
+    + '<button class="btn ghost" id="btnSetup" title="Service setup — Bible version, background &amp; logo, save/open, install">⚙ Setup</button>'
+    + '<button class="btn ghost" id="btnCollab" title="Run this service together with your media team, live from any device">👥 Team</button>'
+    + '<button class="btn" id="btnLogo" title="Show the holding / logo screen (L)">Standby</button>'
+    + '<button class="btn" id="btnBlack" title="Hide the big screen (B)">Blackout</button>'
     + '<button class="btn primary" id="btnGoLive">▶ Go Live (open screen)</button>'
     + '</div>'
     + '<div class="cols">'
     +   '<div class="col left">'
     +     card("Scripture","<label class=\"fld\">Reference(s) — one per line, or John 3:16; Rom 8:28</label>"
     +         '<textarea id="scrIn" placeholder="John 3:16&#10;Psalm 23&#10;1 Corinthians 13:4-7"></textarea>'
-    +         '<div class="row"><button class="btn sm primary" id="scrAdd">Add to service</button><button class="btn sm" id="scrNow">Send now</button></div>'
+    +         '<div class="row"><button class="btn sm primary" id="scrAdd">Add to service</button><button class="btn sm" id="scrNow">Cue next</button></div>'
     +         '<div class="hint">Type a whole sermon’s list at once — every verse becomes a styled, readable slide (auto-split so nothing is crowded).</div>')
     +     card("Prayer point","<label class=\"fld\">One point per line</label>"
     +         '<textarea id="prIn" placeholder="Father, by the power in the blood of Jesus, lift my family far above every limitation this year."></textarea>'
-    +         '<div class="row"><button class="btn sm primary" id="prAdd">Add</button><button class="btn sm" id="prNow">Send now</button></div>')
+    +         '<div class="row"><button class="btn sm primary" id="prAdd">Add</button><button class="btn sm" id="prNow">Cue next</button></div>')
     +     card("Announcement / flyer","<label class=\"fld\">Heading</label><input class=\"txt\" id=\"anT\" placeholder=\"Shiloh Thanksgiving\">"
     +         '<label class="fld">Lines</label><textarea id="anB" placeholder="Sunday 9:00 AM&#10;Faith Tabernacle, Columbus&#10;Come expectant"></textarea>'
-    +         '<div class="row"><button class="btn sm primary" id="anAdd">Add</button><button class="btn sm" id="anNow">Send now</button></div>')
+    +         '<div class="row"><button class="btn sm primary" id="anAdd">Add</button><button class="btn sm" id="anNow">Cue next</button></div>')
     +     card("Title / theme","<label class=\"fld\">Big title</label><input class=\"txt\" id=\"tiT\" placeholder=\"FAR ABOVE\">"
     +         '<label class="fld">Subtitle</label><input class="txt" id="tiS" placeholder="Shiloh 2026">'
-    +         '<div class="row"><button class="btn sm primary" id="tiAdd">Add</button><button class="btn sm" id="tiNow">Send now</button></div>')
+    +         '<div class="row"><button class="btn sm primary" id="tiAdd">Add</button><button class="btn sm" id="tiNow">Cue next</button></div>')
     +     card("Lower-third (name)","<label class=\"fld\">Name</label><input class=\"txt\" id=\"loN\" placeholder=\"Bishop David Oyedepo\">"
     +         '<label class="fld">Role / title</label><input class="txt" id="loR" placeholder="Presiding Bishop">'
-    +         '<div class="row"><button class="btn sm primary" id="loAdd">Add</button><button class="btn sm" id="loNow">Send now</button></div>')
+    +         '<div class="row"><button class="btn sm primary" id="loAdd">Add</button><button class="btn sm" id="loNow">Cue next</button></div>')
     +     card("Song / hymn",
     +         '<label class="fld">Your library — pick a saved song or hymn (least-recently-used first, so nothing gets over-repeated; shows when you last used it)</label>'
     +         '<input class="txt" id="libSearch" placeholder="🔍 Search your songs & hymns…">'
@@ -959,48 +1099,53 @@ body.output #app{display:none}
     +         '<input class="txt" id="songTitle" placeholder="Song / hymn title (helps your library)" style="margin-top:8px">'
     +         '<label class="chk" style="margin-top:8px"><input type="checkbox" id="songIntro"> Add a “Congregational Hymn” opener slide before the verses</label>'
     +         '<input class="txt" id="songIntroLabel" value="Congregational Hymn" title="Opener label" style="margin-top:6px;display:none">'
-    +         '<div class="row"><button class="btn sm primary" id="songAdd">Add</button><button class="btn sm" id="songNow">Send now</button></div>'
+    +         '<label class="fld" style="margin-top:10px">Photos for this hymn (optional) — e.g. a scanned hymn sheet; each becomes a slide you can reorder or delete</label><input type="file" id="songImg" accept="image/*" multiple class="txt">'
+    +         '<div class="row"><button class="btn sm primary" id="songAdd">Add</button><button class="btn sm" id="songNow">Cue next</button></div>'
     +         '<div class="hint">Songs you add are saved to your library automatically — next week just pick them here, no retyping. Public-domain hymns are safe to show; for modern songs, make sure your CCLI licence covers them.</div>')
     +     card("Announcement photos / flyers","<label class=\"fld\">Pick one flyer — or select SEVERAL photos to line up (the minister reads; click Next → to move through them)</label><input type=\"file\" id=\"imgIn\" accept=\"image/*\" multiple class=\"txt\">"
     +         '<div class="row" style="margin-top:8px"><label class="chk"><input type="radio" name="imgfit" value="cover" checked> Fill screen</label><label class="chk"><input type="radio" name="imgfit" value="contain"> Fit whole image</label></div>'
     +         '<input class="txt" id="imgCap" placeholder="Caption for a single flyer (optional)" style="margin-top:8px">'
-    +         '<div class="row"><button class="btn sm primary" id="imgAdd">Add</button><button class="btn sm" id="imgNow">Send now</button></div>'
+    +         '<div class="row"><button class="btn sm primary" id="imgAdd">Add</button><button class="btn sm" id="imgNow">Cue next</button></div>'
     +         '<div class="hint">Select several at once to build a photo line-up — each becomes a slide you click through. Big images are auto-shrunk. Made a flyer in Canva? Export PNG/JPG and drop it here.</div>')
     +   '</div>'
     +   '<div class="col mid">'
     +     '<div class="svc-head"><h2>Order of service</h2><button class="btn sm ghost" id="btnClear">Clear all</button></div>'
-    +     '<div id="svcEmpty" class="svc-empty">Nothing yet — add scripture, prayer points, notices or titles on the left. They’ll line up here; click any to send it to the screen.</div>'
+    +     '<div id="svcEmpty" class="svc-empty">Nothing queued yet. Add scripture, a prayer point, a notice or a song on the left and it lines up here. Tap a cue to cue it up (yellow), then press <b>Take</b> to show it (red). <a href="#" id="loadSample">Load a sample service</a></div>'
     +     '<div id="svcList"></div>'
     +   '</div>'
     +   '<div class="col right">'
-    +     '<div class="preview-wrap"><div class="plabel"><span class="dot"><b></b> On screen now</span><span id="liveLabel" style="color:var(--muted);text-transform:none;letter-spacing:0"></span></div><div class="screen live"><div class="stage-scaler" id="livePrev"></div></div></div>'
-    +     '<div class="nav"><button class="btn" id="btnPrev">← Prev</button><button class="btn primary" id="btnNext">Next →</button></div>'
-    +     '<div class="preview-wrap"><div class="plabel"><span class="dot next"><b></b> Next up</span></div><div class="screen"><div class="stage-scaler" id="nextPrev"></div><div id="nextEmpty" class="svc-empty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0">—</div></div></div>'
+    +     '<div id="onAirStrip" class="onair-strip" style="display:none"></div>'
+    +     '<div class="onscreen-bar"><span class="os-k">● ON SCREEN</span><span id="liveLabel" class="os-label">—</span><button class="btn sm ghost" id="btnUndo" title="Put the last slide back on screen (Ctrl+Z)">↩ Undo</button></div>'
+    +     '<div class="preview-wrap"><div class="screen live"><div class="stage-scaler" id="livePrev"></div></div></div>'
+    +     '<div class="nav"><button class="btn" id="btnPrev">← Prev</button><button class="btn primary big" id="btnNext" title="Put the Up-next slide on the big screen (Enter / Space)">Take →</button></div>'
+    +     '<div class="preview-wrap"><div class="plabel"><span class="dot next"><b></b> Up next <span id="nextLabel" class="nextq"></span></span></div><div class="screen next"><div class="stage-scaler" id="nextPrev"></div><div id="nextEmpty" class="svc-empty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0">—</div></div></div>'
     +     '<button class="btn ghost" id="btnHere" style="width:100%;justify-content:center;margin-top:4px">⛶ Present on this screen (fullscreen)</button>'
-    +     '<div class="kbd">Shortcuts: <kbd>→</kbd>/<kbd>Space</kbd> next · <kbd>←</kbd> prev · <kbd>B</kbd> blackout · <kbd>L</kbd> logo · <kbd>F</kbd> fullscreen</div>'
+    +     '<div class="kbd">Shortcuts: <kbd>Enter</kbd>/<kbd>→</kbd>/<kbd>Space</kbd> take · <kbd>←</kbd> prev · <kbd>B</kbd> blackout · <kbd>L</kbd> standby · <kbd>Ctrl+Z</kbd> undo · <kbd>F</kbd> fullscreen</div>'
     +   '</div>'
     + '</div>'
     + '<div id="localStage" class="stage-scaler"></div><button class="btn" id="localExit" style="display:none">✕ Exit</button>'
     + '<div id="themePop" class="themepop" style="display:none"></div>'
+    + '<div id="collabPop" class="collabpop" style="display:none"></div>'
+    + '<div id="setupPop" class="setuppop" style="display:none"></div>'
     + '<div id="toast"></div>';
 
     $("#logoMark").textContent = logoInitials();
 
     // input wiring
     $("#scrAdd").onclick=function(){ var r=buildScripture($("#scrIn").value); addCues(r.cues); if(r.unparsed.length) toast("Couldn’t read: "+r.unparsed.join(", ")); if(r.cues.length)$("#scrIn").value=""; };
-    $("#scrNow").onclick=function(){ var r=buildScripture($("#scrIn").value); if(r.cues.length){ var first=r.cues[0]; items.push(first); r.cues.slice(1).forEach(function(c){items.push(c);}); saveService(); renderCues(); goLiveItem(first.id);} else toast("Enter a reference like John 3:16"); };
+    $("#scrNow").onclick=function(){ var r=buildScripture($("#scrIn").value); if(r.cues.length){ var first=r.cues[0]; items.push(first); r.cues.slice(1).forEach(function(c){items.push(c);}); saveService(); renderCues(); arm(first.id,0); $("#scrIn").value=""; toast("Cued up next — press Take to show it."); } else toast("Enter a reference like John 3:16"); };
 
     $("#prAdd").onclick=function(){ addCues(prayerCues($("#prIn").value)); $("#prIn").value=""; };
-    $("#prNow").onclick=function(){ var c=prayerCues($("#prIn").value); if(c.length){items.push(c[0]);c.slice(1).forEach(function(x){items.push(x);});saveService();renderCues();goLiveItem(c[0].id);} };
+    $("#prNow").onclick=function(){ var c=prayerCues($("#prIn").value); if(c.length){items.push(c[0]);c.slice(1).forEach(function(x){items.push(x);});saveService();renderCues();arm(c[0].id,0);toast("Cued up next — press Take to show it.");} };
 
     $("#anAdd").onclick=function(){ var c=announceCue($("#anT").value,$("#anB").value); if(c){addCues([c]);$("#anT").value="";$("#anB").value="";} };
-    $("#anNow").onclick=function(){ var c=announceCue($("#anT").value,$("#anB").value); if(c){items.push(c);saveService();renderCues();goLiveItem(c.id);} };
+    $("#anNow").onclick=function(){ var c=announceCue($("#anT").value,$("#anB").value); if(c){items.push(c);saveService();renderCues();arm(c.id,0);toast("Cued up next — press Take to show it.");} };
 
     $("#tiAdd").onclick=function(){ var c=titleCue($("#tiT").value,$("#tiS").value); if(c){addCues([c]);$("#tiT").value="";$("#tiS").value="";} };
-    $("#tiNow").onclick=function(){ var c=titleCue($("#tiT").value,$("#tiS").value); if(c){items.push(c);saveService();renderCues();goLiveItem(c.id);} };
+    $("#tiNow").onclick=function(){ var c=titleCue($("#tiT").value,$("#tiS").value); if(c){items.push(c);saveService();renderCues();arm(c.id,0);toast("Cued up next — press Take to show it.");} };
 
     $("#loAdd").onclick=function(){ var c=lowerCue($("#loN").value,$("#loR").value); if(c){addCues([c]);$("#loN").value="";$("#loR").value="";} };
-    $("#loNow").onclick=function(){ var c=lowerCue($("#loN").value,$("#loR").value); if(c){items.push(c);saveService();renderCues();goLiveItem(c.id);} };
+    $("#loNow").onclick=function(){ var c=lowerCue($("#loN").value,$("#loR").value); if(c){items.push(c);saveService();renderCues();arm(c.id,0);toast("Cued up next — press Take to show it.");} };
 
     // songs / hymns + growing library + congregational-hymn opener
     function songOpts(){ return {intro: $("#songIntro").checked, introLabel: ($("#songIntroLabel").value||"Congregational Hymn").trim()}; }
@@ -1025,42 +1170,44 @@ body.output #app{display:none}
       if(btn.hasAttribute("data-load")){ $("#songIn").value=s.body; $("#songTitle").value=s.title; toast("Loaded “"+s.title+"” — tap Add to put it in the service"); }
       else { lib.songs=lib.songs.filter(function(x){return x.id!==id;}); saveLib(); renderLib(); toast("Removed “"+s.title+"”"); }
     };
-    $("#songAdd").onclick=function(){ var title=$("#songTitle").value, body=$("#songIn").value; var c=songCue(title,body,songOpts()); if(c){ rememberSong(title,body); addCues([c]); $("#songIn").value="";$("#songTitle").value="";$("#songIntro").checked=false;$("#songIntroLabel").style.display="none"; } else toast("Type or pick some lyrics first"); };
-    $("#songNow").onclick=function(){ var title=$("#songTitle").value, body=$("#songIn").value; var c=songCue(title,body,songOpts()); if(c){ rememberSong(title,body); items.push(c);saveService();renderCues();goLiveItem(c.id); } else toast("Type or pick some lyrics first"); };
+    // read any photos picked for a hymn into image slides (async), then hand back the finished cue
+    function songPhotos(cb){ var fi=$("#songImg"), files=(fi&&fi.files)?Array.prototype.slice.call(fi.files):[];
+      if(!files.length){ cb([]); return; }
+      var slots=new Array(files.length), done=0;
+      files.forEach(function(f,i){ downscaleImage(f,function(out){ if(out) slots[i]={kind:"image",src:out,fit:"contain",caption:""}; if(++done===files.length) cb(slots.filter(Boolean)); }); });
+    }
+    function buildSong(cb){
+      var title=$("#songTitle").value, body=$("#songIn").value;
+      var c=songCue(title,body,songOpts());
+      var hasPhotos=$("#songImg")&&$("#songImg").files&&$("#songImg").files.length;
+      if(!c && !hasPhotos){ toast("Type or pick some lyrics — or add a photo"); cb(null); return; }
+      songPhotos(function(photos){
+        if(!c && photos.length){ c={id:uid(),type:"song",label:(title||"").trim()||"Hymn photos",sub:"",slides:[]}; }
+        if(!c){ toast("Couldn’t read that photo"); if($("#songImg"))$("#songImg").value=""; cb(null); return; }
+        c.slides=c.slides.concat(photos);
+        c.sub=c.slides.length+" slide"+(c.slides.length>1?"s":"");
+        if(body.trim()) rememberSong(title,body);
+        $("#songIn").value="";$("#songTitle").value="";$("#songIntro").checked=false;$("#songIntroLabel").style.display="none"; if($("#songImg"))$("#songImg").value="";
+        cb(c);
+      });
+    }
+    $("#songAdd").onclick=function(){ if(buildSong._busy) return; buildSong._busy=true; buildSong(function(c){ buildSong._busy=false; if(c) addCues([c]); }); };
+    $("#songNow").onclick=function(){ if(buildSong._busy) return; buildSong._busy=true; buildSong(function(c){ buildSong._busy=false; if(c){ items.push(c); saveService(); renderCues(); arm(c.id,0); toast("Cued up next — press Take to show it."); } }); };
 
     // flyer / image
-    $("#imgAdd").onclick=function(){ makeImageCue(function(c){ if(c){addCues([c]);resetImg();} }); };
-    $("#imgNow").onclick=function(){ makeImageCue(function(c){ if(c){items.push(c);saveService();renderCues();goLiveItem(c.id);resetImg();} }); };
+    $("#imgAdd").onclick=function(){ if(makeImageCue._busy) return; makeImageCue._busy=true; makeImageCue(function(c){ makeImageCue._busy=false; if(c){addCues([c]);resetImg();} }); };
+    $("#imgNow").onclick=function(){ if(makeImageCue._busy) return; makeImageCue._busy=true; makeImageCue(function(c){ makeImageCue._busy=false; if(c){items.push(c);saveService();renderCues();arm(c.id,0);resetImg();toast("Cued up next — press Take to show it.");} }); };
 
-    $("#btnNext").onclick=next; $("#btnPrev").onclick=prev;
+    $("#btnNext").onclick=take; $("#btnPrev").onclick=prev;
     $("#btnBlack").onclick=blackout; $("#btnLogo").onclick=showLogo;
+    $("#btnUndo").onclick=undoLive;
     $("#btnGoLive").onclick=openOutput;
     $("#btnHere").onclick=presentHere;
-    $("#btnClear").onclick=function(){ if(confirm("Clear the whole order of service?")){ items=[]; saveService(); mode="logo"; refreshLive(); } };
-    $("#btnSave").onclick=saveFile; $("#btnLoad").onclick=openFile;
-    $("#btnCap").onclick=toggleCaptions;
-    $("#btnInstall").onclick=function(){
-      if(deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(function(){ deferredInstall=null; $("#btnInstall").style.display="none"; }); }
-      else { toast("To install: open your browser menu and choose “Install app” / “Add to Home screen”."); }
-    };
-    // visible by default (gives Safari/Firefox the manual-instructions path); hide only when already installed
-    if(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("#btnInstall").style.display="none";
+    $("#btnClear").onclick=function(){ if(confirm("Clear the whole order of service?")){ items=[]; armed=null; saveService(); mode="logo"; refreshLive(); } };
+    var _ls=$("#loadSample"); if(_ls) _ls.onclick=function(e){ e.preventDefault(); items=sampleService(); armed=null; saveService(); renderCues(); toast("Loaded a sample service — tap a cue, then Take."); };
+    // (Bible version, Save/Open, Captions, Install and the storage meter now live in the Setup popover)
 
     $("#bName").oninput=$("#bTheme").oninput=function(){ brand.name=$("#bName").value; brand.theme=$("#bTheme").value; store("ss-brand",brand); applyLogoMark(); post({type:"brand",brand:brand}); refreshLive(); };
-
-    // Bible version dropdown (KJV + WEB are built in; others load on demand, then cache offline)
-    var tsel=$("#transSel");
-    BIBLE_LIST.forEach(function(b){ var o=el("option"); o.value=b.id; o.textContent=b.name; tsel.appendChild(o); });
-    tsel.value=brand.trans;
-    tsel.onchange=function(){
-      var id=tsel.value;
-      if(window.BIBLES[id] && window.BIBLES[id].length){ brand.trans=id; window.BIBLE=curBible(); store("ss-brand",brand); retranslate(); return; }
-      toast("Loading "+id+"… (first time needs internet)"); tsel.disabled=true;
-      ensureBible(id,function(ok){ tsel.disabled=false;
-        if(ok){ brand.trans=id; window.BIBLE=curBible(); store("ss-brand",brand); retranslate(); }
-        else { tsel.value=brand.trans; toast("Couldn’t load "+id+" — check your connection, then try again."); }
-      });
-    };
 
     // church logo (corner watermark)
     function applyLogoMark(){ var m=$("#logoMark"); if(!m) return; if(brand.logo){ m.style.backgroundImage="url('"+brand.logo+"')"; m.style.backgroundSize="cover"; m.style.backgroundPosition="center"; m.textContent=""; } else { m.style.backgroundImage=""; m.textContent=logoInitials(); } }
@@ -1092,7 +1239,35 @@ body.output #app{display:none}
       $("#logoSet").onclick=pickLogo;
       $("#logoClear").onclick=function(){ brand.logo=null; store("ss-brand",brand); applyLogoMark(); post({type:"brand",brand:brand}); refreshLive(); buildThemePop(); toast("Logo removed"); };
     }
-    $("#btnTheme").onclick=function(){ var pop=$("#themePop"); if(pop.style.display==="none"){ buildThemePop(); pop.style.display="block"; } else { pop.style.display="none"; } };
+    // Setup popover — everything you set BEFORE the service (version, background, logo, save/open, install)
+    function buildSetupPop(){
+      var pop=$("#setupPop");
+      var html='<div class="themehd"><span>Service setup</span><button class="btn sm ghost" id="setupClose">Done</button></div>';
+      html+='<label class="fld2">Bible version — switches the whole service</label><select id="transSel" style="width:100%"></select>';
+      html+='<div class="row" style="margin-top:10px"><button class="btn sm ghost" id="btnThemeOpen" style="flex:1">🎨 Background &amp; logo</button></div>';
+      html+='<div class="row"><button class="btn sm ghost" id="btnSave" style="flex:1">💾 Save service</button><button class="btn sm ghost" id="btnLoad" style="flex:1">📂 Open service</button></div>';
+      html+='<div class="row"><button class="btn sm ghost" id="btnCap" style="flex:1" title="Live auto-captions (Chrome/Edge, needs internet)">○ Captions</button><button class="btn sm ghost" id="btnInstall" style="flex:1">⤓ Install app</button></div>';
+      html+='<div id="storMeter" class="stormeter setuprow" title="How full this browser’s storage is (~5 MB). Mostly flyer photos; songs and lyrics are tiny. Bibles and theme photos don’t count here.">📦 —</div>';
+      pop.innerHTML=html;
+      $("#setupClose").onclick=function(){ pop.style.display="none"; };
+      var tsel=$("#transSel");
+      BIBLE_LIST.forEach(function(b){ var o=el("option"); o.value=b.id; o.textContent=b.name; tsel.appendChild(o); });
+      tsel.value=brand.trans;
+      tsel.onchange=function(){ var id=tsel.value;
+        if(window.BIBLES[id] && window.BIBLES[id].length){ brand.trans=id; window.BIBLE=curBible(); store("ss-brand",brand); retranslate(); return; }
+        toast("Loading "+id+"… (first time needs internet)"); tsel.disabled=true;
+        ensureBible(id,function(ok){ tsel.disabled=false; if(ok){ brand.trans=id; window.BIBLE=curBible(); store("ss-brand",brand); retranslate(); } else { tsel.value=brand.trans; toast("Couldn’t load "+id+" — check your connection, then try again."); } });
+      };
+      $("#btnThemeOpen").onclick=function(){ pop.style.display="none"; var tp=$("#themePop"); buildThemePop(); tp.style.display="block"; };
+      $("#btnSave").onclick=saveFile; $("#btnLoad").onclick=openFile;
+      $("#btnCap").onclick=toggleCaptions; if(capOn){ var cbt=$("#btnCap"); if(cbt){ cbt.classList.add("live"); cbt.innerHTML="● Captions ON"; } }
+      $("#btnInstall").onclick=function(){ if(deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(function(){ deferredInstall=null; buildSetupPop(); }); } else { toast("To install: open your browser menu and choose “Install app” / “Add to Home screen”."); } };
+      if((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone){ var bi=$("#btnInstall"); if(bi) bi.style.display="none"; }
+      updateStorageMeter();
+    }
+    $("#btnCollab").onclick=function(){ var pop=$("#collabPop"); if(pop.style.display==="none"){ renderCollab(); pop.style.display="block"; } else { pop.style.display="none"; } };
+    $("#btnSetup").onclick=function(){ var pop=$("#setupPop"); if(pop.style.display==="none"){ buildSetupPop(); pop.style.display="block"; } else { pop.style.display="none"; } };
+    cbBadge();
 
     // Global (outside #app) listeners must be attached exactly once — buildUI() can run
     // again on Open, and these targets aren't replaced, so guard against stacking them.
@@ -1101,7 +1276,8 @@ body.output #app{display:none}
       // keyboard
       document.addEventListener("keydown",function(e){
         if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
-        if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();next();}
+        if((e.ctrlKey||e.metaKey)&&(e.key==="z"||e.key==="Z")){ e.preventDefault(); undoLive(); return; }
+        if(e.key==="ArrowRight"||e.key===" "||e.key==="Enter"){e.preventDefault();take();}
         else if(e.key==="ArrowLeft"){e.preventDefault();prev();}
         else if(e.key==="b"||e.key==="B"){blackout();}
         else if(e.key==="l"||e.key==="L"){showLogo();}
@@ -1465,6 +1641,187 @@ body.output #app{display:none}
     return out;
   }
 
+  // ---------- LIVE TEAM COLLABORATION (optional; Firebase Realtime Database) ----------
+  // Several media operators share one service + live slide in real time, each from their own
+  // device/location, and each can save. Fully optional: with no room, the app works exactly as
+  // it does offline. Firebase is loaded on demand (only when someone opens Team), so the normal
+  // offline app never touches the network. Security is enforced by anonymous auth + database rules.
+  var FB_CFG = {
+    apiKey: "AIzaSyAUepha0D2XUSJPs5IkuvD1EPv0-tC_J3A",
+    authDomain: "scripture-stage.firebaseapp.com",
+    databaseURL: "https://scripture-stage-default-rtdb.firebaseio.com",
+    projectId: "scripture-stage",
+    storageBucket: "scripture-stage.firebasestorage.app",
+    messagingSenderId: "1002446341954",
+    appId: "1:1002446341954:web:041d2ce1d7645b5835eadb"
+  };
+  var FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  var cbApp=null, cbDb=null, cbAuth=null, cbUid=null, cbSdkReady=false;
+  var cbRoom=null, cbRoomRef=null, cbApplying=false, cbPushT=null;
+  var cbName="", cbMembers={}, cbDriver=null, cbEverLive=false;
+
+  function cbLoadSdk(done){
+    if(cbSdkReady || (typeof firebase!=="undefined" && firebase.database)){ cbSdkReady=true; return done(true); }
+    var files=["firebase-app-compat.js","firebase-auth-compat.js","firebase-database-compat.js"];
+    (function nx(i){
+      if(i>=files.length){ cbSdkReady=true; return done(true); }
+      var s=document.createElement("script"); s.src=FB_SDK+files[i]; s.async=false;
+      s.onload=function(){ nx(i+1); };
+      s.onerror=function(){ done(false); };
+      document.head.appendChild(s);
+    })(0);
+  }
+  function cbInit(done){
+    cbLoadSdk(function(ok){
+      if(!ok || typeof firebase==="undefined"){ return done(false,"offline"); }
+      try{ if(!cbApp){ cbApp=firebase.initializeApp(FB_CFG); cbDb=firebase.database(); cbAuth=firebase.auth(); } }
+      catch(e){ return done(false,"init"); }
+      var go=function(){ cbAuth.signInAnonymously().then(function(){ cbUid=cbAuth.currentUser.uid; done(true); })
+        .catch(function(e){ done(false, (e&&e.code)||"auth"); }); };
+      // Per-tab identity: each browser tab is its own operator (distinct uid). This keeps two
+      // people on one device from colliding, and makes our own-edit echo guard work tab-to-tab.
+      try{ cbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION).then(go, go); }
+      catch(e){ go(); }
+    });
+  }
+  function cbMakeCode(){ var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s=""; for(var i=0;i<5;i++) s+=a.charAt(Math.floor(Math.random()*a.length)); return s; }
+
+  // adopt the shared service from the room (another operator's edit) without wiping what you're typing
+  function cbApplyDoc(d){
+    if(!d) return;
+    cbApplying=true;
+    items = d.items || [];
+    if(d.brand){ brand = normalizeBrand(d.brand); store("ss-brand", brand); }
+    store("ss-service", items);
+    // a teammate's edit may have removed/shortened the cue we point at — keep live/undo/armed valid
+    var _undoOk=(!undoState||undoState.itemId==null), _armOk=(!armed);
+    for(var _i=0;_i<items.length;_i++){ var _it=items[_i];
+      if(_it.id===live.itemId){ var _n=(_it.slides||[]).length; if(live.slideIdx>_n-1) live.slideIdx=Math.max(0,_n-1); }
+      if(undoState && undoState.itemId===_it.id) _undoOk=true;
+      if(armed && armed.itemId===_it.id) _armOk=true;
+    }
+    if(!_undoOk) undoState=null;
+    if(!_armOk) armed=null;
+    var n=$("#bName"); if(n) n.value=brand.name||"";
+    var t=$("#bTheme"); if(t) t.value=brand.theme||"";
+    var ts=$("#transSel"); if(ts) ts.value=brand.trans||"KJV";
+    var lm=$("#logoMark"); if(lm){ if(brand.logo){ lm.style.backgroundImage="url('"+brand.logo+"')"; lm.style.backgroundSize="cover"; lm.style.backgroundPosition="center"; lm.textContent=""; } else { lm.style.backgroundImage=""; lm.textContent=logoInitials(); } }
+    renderCues(); refreshLive();
+    cbApplying=false;
+    // a shared service may use an on-demand Bible this device hasn't fetched — load it for new lookups
+    if(BIBLE_FILE[brand.trans] && !(window.BIBLES[brand.trans] && window.BIBLES[brand.trans].length)){
+      ensureBible(brand.trans, function(ok){ if(ok) window.BIBLE=curBible(); });
+    } else { window.BIBLE=curBible(); }
+  }
+  // adopt the live slide from whoever is driving the room
+  function cbApplyLive(L){
+    if(!L) return;
+    cbEverLive=true;   // a live node now exists in this room
+    if(L.by===cbUid){ cbDriver=null; cbStatus(); return; }   // our own echo
+    cbDriver = L.byName || "a teammate";
+    cbApplying=true;
+    mode = L.mode || "logo";
+    if(L.itemId!=null){ live.itemId=L.itemId; live.slideIdx=L.slideIdx||0; }
+    curCaption = L.caption || "";
+    refreshLive();
+    // keep the push-dedup guard in step with the slide we just adopted, so a later local
+    // change BACK to this tab's own earlier slide is still seen as a change and synced.
+    _lastLiveSig = mode+"|"+live.itemId+"|"+live.slideIdx+"|"+curCaption;
+    cbApplying=false;
+    cbStatus();
+  }
+  function cbEnter(codeStr, isHost, name, done){
+    cbName = (name||"").trim() || "Operator";
+    cbInit(function(ok, err){
+      if(!ok){ return done(false, err); }
+      var roomCode = codeStr.toUpperCase();
+      var rRef = cbDb.ref("rooms/"+roomCode);
+      function attach(){
+        cbRoom = roomCode; cbRoomRef = rRef;
+        var pres = rRef.child("presence").child(cbUid);
+        pres.set({ name: cbName, at: firebase.database.ServerValue.TIMESTAMP });
+        pres.onDisconnect().remove();
+        rRef.child("doc").on("value", function(s){ var d=s.val(); if(d && d.by!==cbUid) cbApplyDoc(d); });
+        rRef.child("live").on("value", function(s){ var L=s.val(); if(L) cbApplyLive(L); });
+        rRef.child("presence").on("value", function(s){ cbMembers=s.val()||{}; cbStatus(); });
+        done(true); cbStatus();
+      }
+      if(isHost){
+        cbApplying=true;
+        rRef.child("doc").set({ items: items, brand: brand, by: cbUid, at: firebase.database.ServerValue.TIMESTAMP })
+          .then(function(){ cbApplying=false; attach(); })
+          .catch(function(e){ cbApplying=false; done(false, (e&&e.code)||"write"); });
+      } else {
+        rRef.child("doc").once("value").then(function(s){
+          if(!s.exists()){ return done(false,"notfound"); }
+          attach(); cbApplyDoc(s.val());
+        }).catch(function(e){ done(false, (e&&e.code)||"read"); });
+      }
+    });
+  }
+  function cbLeave(){
+    if(cbRoomRef){ try{ cbRoomRef.child("presence").child(cbUid).remove(); cbRoomRef.child("doc").off(); cbRoomRef.child("live").off(); cbRoomRef.child("presence").off(); }catch(e){} }
+    cbRoom=null; cbRoomRef=null; cbMembers={}; cbDriver=null; cbEverLive=false; _lastLiveSig=""; cbStatus();
+    toast("Left the room — back to working on your own device");
+  }
+  function cbPushDoc(){
+    if(!cbRoom || cbApplying || !cbRoomRef) return;
+    clearTimeout(cbPushT);
+    cbPushT=setTimeout(function(){
+      try{ cbRoomRef.child("doc").set({ items: items, brand: brand, by: cbUid, at: firebase.database.ServerValue.TIMESTAMP }); }catch(e){}
+    }, 350);
+  }
+  var _lastLiveSig="";
+  function cbPushLive(){
+    if(!cbRoom || cbApplying || !cbRoomRef) return;
+    var sig=mode+"|"+live.itemId+"|"+live.slideIdx+"|"+curCaption;
+    if(sig===_lastLiveSig) return;        // arming "Up next" is preview-only — don't push it to the room
+    _lastLiveSig=sig; cbEverLive=true;
+    try{ cbRoomRef.child("live").set({ itemId: live.itemId, slideIdx: live.slideIdx, mode: mode, caption: curCaption, by: cbUid, byName: cbName, at: firebase.database.ServerValue.TIMESTAMP }); }catch(e){}
+  }
+  function cbSetMsg(m){ var e=document.getElementById("cbMsg"); if(e) e.textContent=m||""; }
+  function cbStart(name, isHost, codeStr){
+    if(!isHost){ if(!codeStr || !/^[A-Z0-9]{4,8}$/.test(codeStr)){ cbSetMsg("Enter the room code your host shared."); return; } }
+    cbSetMsg(isHost?"Starting room…":"Joining room…");
+    cbEnter(isHost?cbMakeCode():codeStr, isHost, name, function(ok, err){
+      if(!ok){ cbSetMsg(
+        err==="offline" ? "Couldn’t connect — team mode needs internet." :
+        err==="notfound" ? "No room with that code. Check it and try again." :
+        err==="PERMISSION_DENIED" ? "Blocked by database rules — paste the Scripture Stage security rules first." :
+        ("Couldn’t connect ("+err+")") ); return; }
+      renderCollab();
+    });
+  }
+  function renderCollab(){
+    var pop=document.getElementById("collabPop"); if(!pop) return;
+    if(!cbRoom){
+      pop.innerHTML =
+        '<div class="collabhd">👥 Team collaboration</div>'
+       +'<div class="collabsec">Run this service together — everyone sees the same order of service and live slide, in real time, from any device. Needs internet.</div>'
+       +'<label class="fld2">Your name</label><input id="cbNameIn" class="txt" placeholder="e.g. Grace" value="'+esc(cbName)+'">'
+       +'<div class="row" style="margin-top:8px"><button class="btn primary sm" id="cbCreate" style="flex:1">Start a room</button></div>'
+       +'<div class="collabor">— or join your team —</div>'
+       +'<div class="row"><input id="cbCodeIn" class="txt" placeholder="ROOM CODE" style="flex:1;text-transform:uppercase;letter-spacing:2px"><button class="btn sm" id="cbJoin">Join</button></div>'
+       +'<div id="cbMsg" class="collabmsg"></div>';
+      pop.querySelector("#cbCreate").onclick=function(){ cbStart(pop.querySelector("#cbNameIn").value, true, null); };
+      pop.querySelector("#cbJoin").onclick=function(){ cbStart(pop.querySelector("#cbNameIn").value, false, (pop.querySelector("#cbCodeIn").value||"").trim().toUpperCase()); };
+      pop.querySelector("#cbCodeIn").onkeydown=function(e){ if(e.key==="Enter") pop.querySelector("#cbJoin").click(); };
+    } else {
+      var who=Object.keys(cbMembers).map(function(k){ return '<li>'+esc((cbMembers[k]&&cbMembers[k].name)||"Operator")+(k===cbUid?' <span class="you">(you)</span>':'')+'</li>'; }).join("");
+      pop.innerHTML =
+        '<div class="collabhd">Room <span class="roomcode">'+esc(cbRoom)+'</span></div>'
+       +'<div class="collabsec">Share this code with your media team — they tap <b>👥 Team → Join</b> and type it. Everyone edits &amp; saves the same service.</div>'
+       +(cbDriver?'<div class="collabsec">▶ Live is driven by <b>'+esc(cbDriver)+'</b></div>':'')
+       +'<div class="collabmembers"><div class="fld2">In this room</div><ul>'+(who||"<li>(just you)</li>")+'</ul></div>'
+       +'<div class="row" style="margin-top:8px"><button class="btn sm ghost" id="cbCopy" style="flex:1">Copy code</button><button class="btn sm ghost" id="cbLeave" style="flex:1">Leave room</button></div>'
+       +'<div id="cbMsg" class="collabmsg"></div>';
+      pop.querySelector("#cbCopy").onclick=function(){ var c=cbRoom; try{ navigator.clipboard.writeText(c).then(function(){cbSetMsg("Code "+c+" copied");},function(){cbSetMsg("Your code: "+c);}); }catch(e){ cbSetMsg("Your code: "+c); } };
+      pop.querySelector("#cbLeave").onclick=function(){ cbLeave(); renderCollab(); };
+    }
+  }
+  function cbBadge(){ var b=document.getElementById("btnCollab"); if(!b) return; b.classList.toggle("live", !!cbRoom); b.innerHTML = cbRoom ? ("👥 "+esc(cbRoom)) : "👥 Team"; }
+  function cbStatus(){ var pop=document.getElementById("collabPop"); if(pop && pop.style.display!=="none") renderCollab(); cbBadge(); updateOnAir(); }
+
   // ---- boot ----
   // BIBLE may be needed by sampleService; it's parsed above before items init when no saved service.
   buildUI();
@@ -1475,7 +1832,11 @@ body.output #app{display:none}
     ensureBible(brand.trans, function(ok){ if(ok){ window.BIBLE=curBible(); retranslate(); } });
   }
   // dismiss the theme popover when clicking outside it
-  document.addEventListener("mousedown", function(e){ var pop=$("#themePop"); if(!pop||pop.style.display==="none") return; if(e.target.closest&&(e.target.closest("#themePop")||e.target.closest("#btnTheme"))) return; pop.style.display="none"; });
+  document.addEventListener("mousedown", function(e){ var pop=$("#themePop"); if(!pop||pop.style.display==="none") return; if(e.target.closest&&(e.target.closest("#themePop")||e.target.closest("#btnThemeOpen"))) return; pop.style.display="none"; });
+  // dismiss the team popover when clicking outside it
+  document.addEventListener("mousedown", function(e){ var pop=$("#collabPop"); if(!pop||pop.style.display==="none") return; if(e.target.closest&&(e.target.closest("#collabPop")||e.target.closest("#btnCollab"))) return; pop.style.display="none"; });
+  // dismiss the setup popover when clicking outside it
+  document.addEventListener("mousedown", function(e){ var pop=$("#setupPop"); if(!pop||pop.style.display==="none") return; if(e.target.closest&&(e.target.closest("#setupPop")||e.target.closest("#btnSetup"))) return; pop.style.display="none"; });
 })();
 </script>
 <script>
