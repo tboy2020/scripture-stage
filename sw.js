@@ -2,7 +2,10 @@
    CACHE is stamped with a hash of index.html, so every real content change ships a byte-different
    sw.js and rolls out cleanly. The app is one big index.html; we pre-cache the shell + icons and
    serve cache-first with a kept-alive background refresh (stale-while-revalidate). */
-const CACHE = "scripture-stage-64c56961bc05";
+const CACHE = "scripture-stage-18e7d64368fa";
+// Big immutable extras (Bible versions, theme photos) live in their own cache that is NOT purged
+// on every app update — once fetched they stay offline. Bump this only if those files change format.
+const ASSET_CACHE = "scripture-stage-assets-a3deffea79";
 const SHELL = "./index.html";
 const CORE = [
   SHELL,
@@ -29,7 +32,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== ASSET_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -41,6 +44,22 @@ self.addEventListener("fetch", (e) => {
   try { url = new URL(req.url); } catch (_) { return; }
   if (url.origin !== location.origin) return; // let cross-origin (CDNs, fonts, etc.) pass through
   const isNav = req.mode === "navigate";
+
+  // Bible versions and theme photos: cache-first in the durable asset cache (immutable, large).
+  if (url.pathname.indexOf("/bibles/") !== -1 || url.pathname.indexOf("/themes/") !== -1) {
+    e.respondWith((async () => {
+      const ac = await caches.open(ASSET_CACHE);
+      const hit = await ac.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      try {
+        const res = await fetch(req);
+        // tie the (multi-MB) write to the event lifetime so the SW isn't killed mid-cache
+        if (res && res.ok && (res.type === "basic" || res.type === "default")) e.waitUntil(ac.put(req, res.clone()).catch(() => {}));
+        return res;
+      } catch (_) { return Response.error(); }
+    })());
+    return;
+  }
 
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);

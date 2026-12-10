@@ -111,6 +111,8 @@ input[type=file].txt{padding:7px;font-size:12px}
 /* scripture */
 .sl-ref{font-size:40px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:34px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 .sl-verse{font-size:78px;line-height:1.26;font-weight:600;max-width:1500px;text-shadow:0 3px 14px rgba(0,0,0,.55)}
+.sl-verse .vn{font-size:.4em;font-weight:800;color:var(--gold);vertical-align:super;line-height:0;margin:0 .16em 0 .04em;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+.sl-verse .vn:first-child{margin-left:0}
 .sl-trans{position:absolute;bottom:70px;right:0;left:0;text-align:center;font-size:26px;letter-spacing:3px;color:rgba(255,255,255,.62);z-index:2;text-transform:uppercase}
 /* prayer */
 .sl-kicker{font-size:36px;font-weight:800;letter-spacing:8px;text-transform:uppercase;color:var(--gold);margin-bottom:40px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
@@ -142,10 +144,21 @@ input[type=file].txt{padding:7px;font-size:12px}
 .stage.blank::before{opacity:.25}
 
 /* ---------- SONG / HYMN ---------- */
-.sl-songlabel{font-size:34px;font-weight:800;letter-spacing:7px;text-transform:uppercase;color:var(--gold);margin-bottom:34px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.sl-songlabel{display:inline-block;border:2px solid rgba(255,255,255,.62);font-size:30px;font-weight:700;letter-spacing:8px;text-transform:uppercase;color:#fff;padding:9px 28px;margin-bottom:34px;text-shadow:0 2px 10px rgba(0,0,0,.55)}
 .sl-lyric{font-size:76px;line-height:1.3;font-weight:600;max-width:1536px;text-shadow:0 3px 14px rgba(0,0,0,.55)}
 .sl-lyric div{margin:4px 0}
 .sl-songtitle{position:absolute;bottom:68px;left:0;right:0;text-align:center;font-size:24px;letter-spacing:3px;color:rgba(255,255,255,.55);z-index:2;text-transform:uppercase}
+
+/* ---------- CONGREGATIONAL-HYMN OPENER ---------- */
+.sl-introbox{display:inline-block;border:2px solid rgba(255,255,255,.72);font-size:34px;font-weight:600;letter-spacing:10px;text-transform:uppercase;color:#fff;padding:14px 36px;margin-bottom:46px;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.sl-introtitle{font-size:118px;font-weight:800;line-height:1.05;letter-spacing:1px;color:#fff;max-width:1560px;text-shadow:0 5px 22px rgba(0,0,0,.6)}
+
+/* ---------- CHURCH-LOGO WATERMARK ---------- */
+.sl-watermark{position:absolute;z-index:4;width:132px;max-height:132px;object-fit:contain;opacity:.92;filter:drop-shadow(0 2px 8px rgba(0,0,0,.55));pointer-events:none}
+.sl-watermark.pos-tr{top:48px;right:56px}
+.sl-watermark.pos-tl{top:48px;left:56px}
+.sl-watermark.pos-br{bottom:48px;right:56px}
+.sl-watermark.pos-bl{bottom:48px;left:56px}
 
 /* ---------- FLYER / IMAGE ---------- */
 .sl-image{position:absolute;inset:0;z-index:1;background-position:center;background-repeat:no-repeat}
@@ -153,14 +166,36 @@ input[type=file].txt{padding:7px;font-size:12px}
 .sl-image.contain{background-size:contain;background-color:#000}
 .sl-imgcap{position:absolute;left:0;right:0;bottom:120px;z-index:3;text-align:center;font-size:48px;font-weight:700;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.85);padding:0 192px}
 
-/* ---------- BACKGROUND LOOKS ---------- */
-.stage.look-royal{background:radial-gradient(130% 90% at 50% 0%, #13294e 0%, #0a1733 55%, #050b1c 100%)}
-.stage.look-royal::before{background:radial-gradient(40% 55% at 22% 30%, rgba(232,198,106,.12), transparent 60%),radial-gradient(45% 60% at 82% 72%, rgba(120,160,255,.16), transparent 60%)}
-.stage.look-charcoal{background:radial-gradient(130% 90% at 50% 0%, #202026 0%, #121216 55%, #070709 100%)}
-.stage.look-ember{background:radial-gradient(130% 90% at 50% 0%, #2c1810 0%, #180b06 55%, #0a0402 100%)}
-.stage.look-ember::before{background:radial-gradient(40% 55% at 22% 30%, rgba(240,170,90,.16), transparent 60%),radial-gradient(45% 60% at 82% 72%, rgba(200,90,40,.14), transparent 60%)}
-.stage.look-plain{background:#000}
-.stage.look-plain::before{opacity:0}
+/* ---------- BACKGROUND THEMES (art = CSS; .bg-* so the stage AND the picker swatches share one look) ---------- */
+.bg-midnight{background:radial-gradient(130% 90% at 50% 0%, #15151c 0%, #0a0a0e 55%, #050507 100%)}
+.bg-royal{background:radial-gradient(130% 90% at 50% 0%, #13294e 0%, #0a1733 55%, #050b1c 100%)}
+.bg-charcoal{background:radial-gradient(130% 90% at 50% 0%, #202026 0%, #121216 55%, #070709 100%)}
+.bg-ember{background:radial-gradient(130% 90% at 50% 0%, #2c1810 0%, #180b06 55%, #0a0402 100%)}
+.bg-slate{background:radial-gradient(130% 90% at 50% 0%, #2a3340 0%, #171d26 55%, #0a0d12 100%)}
+.bg-indigo{background:radial-gradient(130% 95% at 50% 0%, #2a2560 0%, #171140 55%, #0a0720 100%)}
+.bg-ocean-grad{background:linear-gradient(180deg,#063b4e 0%,#052a3c 45%,#021019 100%)}
+.bg-forest-grad{background:linear-gradient(180deg,#16361f 0%,#0d2416 50%,#050f0a 100%)}
+.bg-rose-dawn{background:linear-gradient(180deg,#512036 0%,#2e1230 48%,#120717 100%)}
+.bg-sunset-grad{background:linear-gradient(180deg,#7a2d1a 0%,#b85c2a 17%,#5a2440 55%,#160a16 100%)}
+.bg-plain{background:#000}
+.stage.bg-plain::before{opacity:0}
+/* cosmic / nebula family (colour baked into the base so swatches preview it) */
+.bg-ember-nebula{background:radial-gradient(55% 45% at 50% 108%, rgba(255,120,40,.85), transparent 70%),radial-gradient(42% 40% at 28% 100%, rgba(255,70,20,.6), transparent 72%),radial-gradient(45% 42% at 74% 104%, rgba(255,165,70,.55), transparent 72%),radial-gradient(30% 28% at 50% 82%, rgba(90,70,255,.18), transparent 70%),radial-gradient(130% 90% at 50% 0%, #2a0d06 0%, #140406 45%, #070203 100%)}
+.bg-blue-nebula{background:radial-gradient(55% 48% at 30% 25%, rgba(60,120,255,.5), transparent 68%),radial-gradient(50% 45% at 78% 68%, rgba(140,80,255,.42), transparent 70%),radial-gradient(40% 35% at 60% 40%, rgba(40,200,230,.3), transparent 70%),radial-gradient(130% 95% at 50% 0%, #0b1740 0%, #070e26 50%, #03040f 100%)}
+.bg-violet-nebula{background:radial-gradient(55% 48% at 32% 30%, rgba(170,70,255,.5), transparent 68%),radial-gradient(50% 45% at 76% 70%, rgba(255,60,160,.4), transparent 70%),radial-gradient(130% 95% at 50% 0%, #1e0b40 0%, #120726 50%, #06030f 100%)}
+.bg-gold-nebula{background:radial-gradient(55% 48% at 50% 108%, rgba(240,200,110,.5), transparent 70%),radial-gradient(45% 40% at 25% 20%, rgba(255,180,80,.35), transparent 70%),radial-gradient(130% 95% at 50% 0%, #2a2008 0%, #16120a 50%, #080604 100%)}
+.bg-green-aurora{background:radial-gradient(60% 40% at 30% 85%, rgba(60,230,150,.45), transparent 70%),radial-gradient(55% 45% at 75% 92%, rgba(80,200,255,.35), transparent 72%),radial-gradient(130% 95% at 50% 0%, #07251f 0%, #04140f 50%, #020806 100%)}
+.bg-teal-deep{background:radial-gradient(130% 95% at 50% 0%, #0a3b40 0%, #06232a 50%, #030e12 100%)}
+.bg-aurora{background:radial-gradient(70% 50% at 20% 80%, rgba(60,230,160,.45), transparent 70%),radial-gradient(70% 55% at 80% 85%, rgba(120,90,255,.4), transparent 72%),radial-gradient(50% 40% at 50% 70%, rgba(40,200,255,.3), transparent 70%),linear-gradient(180deg,#071226 0%,#040a18 55%,#02040c 100%)}
+.bg-gold-bokeh{background:radial-gradient(14% 20% at 22% 30%, rgba(240,200,110,.4), transparent 60%),radial-gradient(10% 16% at 70% 24%, rgba(255,220,140,.35), transparent 60%),radial-gradient(18% 26% at 82% 72%, rgba(230,180,90,.33), transparent 60%),radial-gradient(9% 14% at 40% 78%, rgba(255,230,150,.3), transparent 60%),radial-gradient(130% 95% at 50% 0%, #1a1408 0%, #0e0b06 55%, #060402 100%)}
+.bg-starfield{background:radial-gradient(1.5px 1.5px at 20% 28%, #fff, transparent 60%),radial-gradient(1.5px 1.5px at 72% 20%, #fff, transparent 60%),radial-gradient(1px 1px at 48% 58%, #cde, transparent 60%),radial-gradient(1.5px 1.5px at 85% 66%, #fff, transparent 60%),radial-gradient(1px 1px at 33% 78%, #bcd, transparent 60%),radial-gradient(1px 1px at 12% 62%, #fff, transparent 60%),radial-gradient(1.5px 1.5px at 63% 44%, #fff, transparent 60%),radial-gradient(1px 1px at 90% 34%, #eef, transparent 60%),radial-gradient(130% 95% at 50% 10%, #0e1430 0%, #070a1c 55%, #03040c 100%)}
+/* real blackout is black, whatever the theme */
+.stage.blank{background:#000}
+.stage.blank::before{opacity:0}
+/* photo themes: file set inline as background-image; keep it covered + darkened for legible text */
+.stage.bg-photo{background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#000}
+.stage.bg-photo::before{display:none}
+.stage.bg-photo::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.18) 40%,rgba(0,0,0,.56));pointer-events:none}
 
 /* ---------- OUTPUT WINDOW ---------- */
 body.output{background:#000;overflow:hidden}
@@ -177,6 +212,27 @@ body.output #app{display:none}
 /* toast */
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:300;background:#1c1c22;border:1px solid var(--gold-soft);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
+
+/* song library panel */
+.libcount{font-size:11px;color:var(--muted);margin-top:4px}
+.libpanel{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;margin:8px 0;background:rgba(255,255,255,.02)}
+.librow{display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.05)}
+.librow:last-child{border-bottom:0}
+.librow .libt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+.librow .libago{color:var(--muted);font-size:10px;white-space:nowrap}
+.librow .btn.sm{flex:0 0 auto}
+#libSel,#libSearch{width:100%}
+
+/* theme / logo popover */
+.themepop{position:fixed;top:56px;right:14px;z-index:400;width:430px;max-width:calc(100vw - 28px);max-height:calc(100vh - 76px);overflow:auto;background:var(--panel);border:1px solid var(--gold-soft);border-radius:14px;padding:12px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.themehd{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:var(--ink);padding-bottom:6px}
+.themesec{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--gold);margin:8px 0 6px}
+.themegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.swatch{position:relative;aspect-ratio:16/9;border-radius:9px;border:1px solid var(--line);overflow:hidden;padding:0;background-size:cover;background-position:center;cursor:pointer}
+.swatch:hover{border-color:var(--gold-soft)}
+.swatch.sel{outline:2px solid var(--gold);border-color:var(--gold)}
+.swatch .swlabel{position:absolute;left:0;right:0;bottom:0;font-size:10px;font-weight:600;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78));padding:12px 4px 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wmCorners .btn{flex:1;justify-content:center;font-size:11px;padding:6px 4px}
 </style>
 </head>
 <body>
@@ -489,20 +545,39 @@ body.output #app{display:none}
   // ---------- small helpers ----------
   function $(s,r){return (r||document).querySelector(s);}
   function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
-  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
   function uid(){return "c"+(uid._n=(uid._n||0)+1)+"_"+Math.floor(performance.now());}
-  function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+  function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){ if(document.getElementById("toast")) toast("⚠ Storage is full — that didn’t save. Export your song library or use fewer flyer photos, then try again."); return false;}}
   function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 
   // ---------- brand ----------
-  var brand = load("ss-brand", {name:"Winners Chapel — Columbus", theme:"Far Above", trans:"KJV", look:"midnight"});
-  if(!brand.trans) brand.trans="KJV";
-  if(!brand.look) brand.look="midnight";
+  // Normalize a brand object: fill defaults + migrate the legacy 'look' key to 'bg'. Run at init AND
+  // whenever a brand is loaded from a saved service file (openFile), so older files keep theme/version.
+  function normalizeBrand(b){
+    b = b || {};
+    if(!b.name) b.name = "Winners Chapel — Columbus";
+    if(!b.trans) b.trans = "KJV";
+    if(!b.bg) b.bg = b.look || "midnight";              // migrate legacy 'look' -> background theme 'bg'
+    if(typeof b.wm === "undefined") b.wm = true;        // show the church-logo watermark when a logo is set
+    if(!b.wmpos) b.wmpos = "tr";                        // watermark corner: tr / tl / br / bl
+    return b;
+  }
+  var brand = normalizeBrand(load("ss-brand", {theme:"Far Above"}));
+  // brand.logo = a small data-URL of the church's own logo (uploaded by the user)
   function logoInitials(){
     var w=(brand.name||"").replace(/[^A-Za-z ]/g,"").trim().split(/\s+/);
     if(!w[0]) return "✝";
     return (w[0][0]+((w[1]&&w[1][0])||"")).toUpperCase();
   }
+
+  // ---------- background themes (shared by output + control; art = CSS, photo = file in /themes) ----------
+  var ART_NAMES = {midnight:"Midnight",royal:"Royal Blue",charcoal:"Charcoal",ember:"Ember",plain:"Plain Black","ember-nebula":"Ember Nebula","blue-nebula":"Blue Nebula","violet-nebula":"Violet Nebula","gold-nebula":"Gold Nebula","green-aurora":"Green Aurora","teal-deep":"Deep Teal",starfield:"Starfield","rose-dawn":"Rose Dawn","ocean-grad":"Ocean","forest-grad":"Forest",indigo:"Indigo",slate:"Slate","sunset-grad":"Sunset",aurora:"Aurora","gold-bokeh":"Gold Lights"};
+  var ART_THEMES = ["midnight","royal","charcoal","ember","ember-nebula","blue-nebula","violet-nebula","gold-nebula","green-aurora","teal-deep","starfield","rose-dawn","ocean-grad","forest-grad","indigo","slate","sunset-grad","aurora","gold-bokeh","plain"];
+  var PHOTO_THEMES = [["ocean-sunrise","Ocean Sunrise"],["mountain-dawn","Mountain Dawn"],["wheat-field","Wheat Field"],["dramatic-sky","Glory Sky"],["forest-light","Forest Light"],["still-water","Still Waters"],["autumn-gold","Autumn Gold"],["starry-night","Starry Night"],["desert-dawn","Desert Dawn"],["snow-peaks","Snow Peaks"],["green-hills","Green Hills"],["lavender-field","Lavender Field"],["candle-glow","Candle Glow"],["waterfall","Waterfall"],["golden-clouds","Golden Clouds"],["seaside-cliff","Seaside Cliff"]];
+  var PHOTO_SET = {}; PHOTO_THEMES.forEach(function(p){ PHOTO_SET[p[0]]=true; });
+  function resolveTheme(id){ id=id||"midnight"; if(PHOTO_SET[id]) return {id:id,type:"photo"}; if(ART_NAMES[id]) return {id:id,type:"art"}; return {id:"midnight",type:"art"}; }
+  function themeURL(id){ return "themes/"+id+".jpg"; }
+  function themeName(id){ if(ART_NAMES[id]) return ART_NAMES[id]; for(var i=0;i<PHOTO_THEMES.length;i++){ if(PHOTO_THEMES[i][0]===id) return PHOTO_THEMES[i][1]; } return id; }
 
   // ---------- STAGE RENDERER (shared by output + previews) ----------
   function slideClass(s){
@@ -526,9 +601,13 @@ body.output #app{display:none}
         +'</div></div>';
     }
     if(s.kind==="scripture"){
+      // Show each verse with a small superscript verse number so the reader sees where 1, 2… begin.
+      var vbody = (s.verses && s.verses.length)
+        ? s.verses.map(function(v){ return '<sup class="vn">'+esc(String(v.v))+'</sup>'+esc(v.text||""); }).join(" ")
+        : esc(s.text||"");
       return '<div class="scrim"></div><div class="safe">'
         +'<div class="sl-ref">'+esc(s.ref||"")+'</div>'
-        +'<div class="sl-verse">'+esc(s.text||"")+'</div>'
+        +'<div class="sl-verse">'+vbody+'</div>'
         +'</div>'
         +'<div class="sl-trans">'+esc(s.trans||b.trans||"KJV")+'</div>';
     }
@@ -557,6 +636,11 @@ body.output #app{display:none}
         +'<div class="sl-lyric">'+sl+'</div></div>'
         +(s.songtitle?'<div class="sl-songtitle">'+esc(s.songtitle)+'</div>':'');
     }
+    if(s.kind==="songintro"){
+      return '<div class="scrim"></div><div class="safe">'
+        +'<div class="sl-introbox">'+esc(s.label||"Congregational Hymn")+'</div>'
+        +'<div class="sl-introtitle">'+esc(s.title||"")+'</div></div>';
+    }
     if(s.kind==="image"){
       return '<div class="sl-image '+(s.fit==="contain"?"contain":"cover")+'" style="background-image:url('+"'"+esc(s.src||"")+"'"+')"></div>'
         +(s.caption?'<div class="scrim"></div><div class="sl-imgcap">'+esc(s.caption)+'</div>':'');
@@ -567,14 +651,23 @@ body.output #app{display:none}
   // ensure a scaler has a .stage; render slide into it, fit text, scale to box
   function renderInto(scaler, slide, b, caption){
     if(!scaler) return;
+    b = b || brand;
     var stage = scaler.querySelector(".stage");
     if(!stage){ stage = el("div","stage"); scaler.appendChild(stage); }
-    stage.className = "stage "+slideClass(slide)+" look-"+((b&&b.look)||brand.look||"midnight");
+    var th = resolveTheme(b.bg || brand.bg);
+    var blankSlide = (!slide || slide.kind==="blank");   // blackout must be truly black — no photo bg or overlay
+    stage.className = "stage "+slideClass(slide)+" bg-"+th.id+((th.type==="photo"&&!blankSlide)?" bg-photo":"");
+    stage.style.backgroundImage = (th.type==="photo"&&!blankSlide) ? ("url('"+themeURL(th.id)+"')") : "";
     stage.innerHTML = slideInner(slide, b);
     // caption overlay (persists across slides) — never over a blackout screen
     if(caption && caption.trim() && (!slide || slide.kind!=="blank")){
       var cap=el("div","caption",'<span>'+esc(caption)+'</span>');
       stage.appendChild(cap);
+    }
+    // church-logo watermark in a corner — not on blackout or the big logo-holding slide
+    var wmSrc = b.logo || brand.logo;
+    if(wmSrc && b.wm!==false && slide && slide.kind!=="blank" && slide.kind!=="logo"){
+      var wm=el("img","sl-watermark pos-"+(b.wmpos||brand.wmpos||"tr")); wm.src=wmSrc; stage.appendChild(wm);
     }
     fitText(stage, slide);
     scaleStage(scaler);
@@ -587,7 +680,8 @@ body.output #app{display:none}
               slide.kind==="prayer"?".sl-big":
               slide.kind==="announce"?".sl-body":
               slide.kind==="title"?".sl-theme":
-              slide.kind==="song"?".sl-lyric":null;
+              slide.kind==="song"?".sl-lyric":
+              slide.kind==="songintro"?".sl-introtitle":null;
     if(!sel) return;
     var textEl = stage.querySelector(sel), safe = stage.querySelector(".safe");
     if(!textEl||!safe) return;
@@ -648,9 +742,32 @@ body.output #app{display:none}
   // ===================================================================
   // CONTROL
   // ===================================================================
-  // Parse the embedded Bibles once (KJV + WEB modern English).
+  // Parse the embedded Bibles once (KJV + WEB are built in for instant offline use).
   function parseBible(id){ try{ return JSON.parse(document.getElementById(id).textContent); }catch(e){ return []; } }
   window.BIBLES = { KJV: parseBible("bible-kjv"), WEB: parseBible("bible-web") };
+  // Extra versions load on demand from /bibles and are then cached offline by the service worker.
+  var BIBLE_LIST = [
+    {id:"KJV",     name:"KJV — King James",               file:null},
+    {id:"WEB",     name:"WEB — World English (modern)",    file:null},
+    {id:"BSB",     name:"BSB — Berean Standard (modern)",  file:"bsb"},
+    {id:"ASV",     name:"ASV — American Standard 1901",    file:"asv"},
+    {id:"YLT",     name:"YLT — Young’s Literal",           file:"ylt"},
+    {id:"BBE",     name:"BBE — Basic English",             file:"bbe"},
+    {id:"WEBSTER", name:"Webster 1833",                    file:"webster"},
+    {id:"GENEVA",  name:"Geneva Bible 1599",               file:"geneva"}
+  ];
+  var BIBLE_FILE = {}; BIBLE_LIST.forEach(function(b){ if(b.file) BIBLE_FILE[b.id]=b.file; });
+  var bibleLoading = {};
+  function ensureBible(id, cb){
+    if(window.BIBLES[id] && window.BIBLES[id].length){ cb(true); return; }
+    var file=BIBLE_FILE[id]; if(!file){ cb(false); return; }
+    if(bibleLoading[id]){ bibleLoading[id].push(cb); return; }
+    bibleLoading[id]=[cb];
+    fetch("bibles/"+file+".min.json").then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+      if(!Array.isArray(j)||!j.length) throw 0;
+      window.BIBLES[id]=j; var q=bibleLoading[id]||[]; delete bibleLoading[id]; q.forEach(function(f){f(true);});
+    }).catch(function(){ var q=bibleLoading[id]||[]; delete bibleLoading[id]; q.forEach(function(f){f(false);}); });
+  }
   function curBible(){ return (window.BIBLES[brand.trans] && window.BIBLES[brand.trans].length) ? window.BIBLES[brand.trans] : window.BIBLES.KJV; }
   window.BIBLE = curBible();
 
@@ -728,7 +845,7 @@ body.output #app{display:none}
       var p = SS.getPassage(curBible(), entry.ref);
       if(!p.ok){ unparsed.push(entry.raw+" ("+p.error+")"); return; }
       var slides = SS.chunkPassage(p, {maxWords:28}).map(function(s){
-        return {kind:"scripture", ref:s.ref, text:s.text, trans:brand.trans};
+        return {kind:"scripture", ref:s.ref, text:s.text, verses:s.verses, trans:brand.trans};
       });
       cues.push({ id:uid(), type:"scripture", label:p.label, sub:slides.length+" slide"+(slides.length>1?"s":"")+" · "+(brand.trans), slides:slides });
     });
@@ -771,6 +888,7 @@ body.output #app{display:none}
               s.kind==="prayer"? "Prayer point" :
               s.kind==="title"? (s.title||"Title") :
               s.kind==="announce"? (s.title||"Notice") :
+              s.kind==="songintro"? ((s.title||"Hymn")+" · opener") :
               s.kind==="song"? ((s.songtitle||"Song")+(s.section?" · "+s.section:"")) :
               s.kind==="image"? (s.caption||"Image") :
               s.kind==="lower"? (s.name||"Name"):"—";
@@ -795,11 +913,11 @@ body.output #app{display:none}
     var app = $("#app");
     app.innerHTML =
     '<div class="topbar">'
-    + '<div class="brand"><div class="logo-mark" id="logoMark"></div>'
+    + '<div class="brand"><div class="logo-mark" id="logoMark" title="Click to set your church logo (shows as a corner watermark on slides)"></div>'
     +   '<div class="brand-fields"><input id="bName" value="'+esc(brand.name)+'"><input id="bTheme" class="sub" value="'+esc(brand.theme)+'"></div></div>'
     + '<div class="spacer"></div>'
-    + '<select id="transSel" title="Bible translation (switches the whole service)" style="width:auto"><option value="KJV">KJV</option><option value="WEB">WEB · modern</option></select>'
-    + '<select id="lookSel" title="Background look" style="width:auto"><option value="midnight">Midnight</option><option value="royal">Royal blue</option><option value="charcoal">Charcoal</option><option value="ember">Ember</option><option value="plain">Plain black</option></select>'
+    + '<select id="transSel" title="Bible version (switches the whole service)" style="width:auto"></select>'
+    + '<button class="btn ghost" id="btnTheme" title="Background theme">🎨 Theme</button>'
     + '<button class="btn ghost" id="btnInstall" title="Install Scripture Stage as an app on this device">⤓ Install</button>'
     + '<button class="btn ghost" id="btnCap" title="Live auto-captions (Chrome/Edge, needs internet)">○ Captions</button>'
     + '<button class="btn ghost" id="btnSave">Save</button>'
@@ -826,17 +944,28 @@ body.output #app{display:none}
     +     card("Lower-third (name)","<label class=\"fld\">Name</label><input class=\"txt\" id=\"loN\" placeholder=\"Bishop David Oyedepo\">"
     +         '<label class="fld">Role / title</label><input class="txt" id="loR" placeholder="Presiding Bishop">'
     +         '<div class="row"><button class="btn sm primary" id="loAdd">Add</button><button class="btn sm" id="loNow">Send now</button></div>')
-    +     card("Song / hymn","<label class=\"fld\">Pick a public-domain hymn…</label><select id=\"hymnSel\"><option value=\"\">— choose a hymn —</option></select>"
-    +         '<label class="fld">…or paste your own lyrics (blank line between sections; a line like [Chorus] names a section)</label>'
+    +     card("Song / hymn",
+    +         '<label class="fld">Your library — pick a saved song or hymn (least-recently-used first, so nothing gets over-repeated; shows when you last used it)</label>'
+    +         '<input class="txt" id="libSearch" placeholder="🔍 Search your songs & hymns…">'
+    +         '<select id="libSel" style="margin-top:6px"></select>'
+    +         '<div class="row" style="margin-top:6px"><button class="btn sm" id="libSave">💾 Save to library</button><button class="btn sm ghost" id="libManage">⚙ Manage</button></div>'
+    +         '<div id="libCount" class="libcount"></div>'
+    +         '<div id="libWrap" style="display:none">'
+    +           '<div id="libList" class="libpanel"></div>'
+    +           '<div class="row"><button class="btn sm ghost" id="libExport">⤓ Export</button><button class="btn sm ghost" id="libImport">⤒ Import</button><button class="btn sm ghost" id="libClear">Clear</button></div>'
+    +         '</div>'
+    +         '<label class="fld" style="margin-top:10px">…or paste lyrics (blank line between sections; a line like [Chorus] or [Refrain] names a section)</label>'
     +         '<textarea id="songIn" placeholder="Amazing grace! how sweet the sound&#10;That saved a wretch like me&#10;&#10;[Chorus]&#10;Praise God, praise God…"></textarea>'
-    +         '<input class="txt" id="songTitle" placeholder="Song title (optional)" style="margin-top:8px">'
+    +         '<input class="txt" id="songTitle" placeholder="Song / hymn title (helps your library)" style="margin-top:8px">'
+    +         '<label class="chk" style="margin-top:8px"><input type="checkbox" id="songIntro"> Add a “Congregational Hymn” opener slide before the verses</label>'
+    +         '<input class="txt" id="songIntroLabel" value="Congregational Hymn" title="Opener label" style="margin-top:6px;display:none">'
     +         '<div class="row"><button class="btn sm primary" id="songAdd">Add</button><button class="btn sm" id="songNow">Send now</button></div>'
-    +         '<div class="hint">Public-domain hymns are safe to show. For modern worship songs, paste your own lyrics and make sure your church’s CCLI licence covers them.</div>')
-    +     card("Flyer / image","<label class=\"fld\">Show a ready-made flyer or picture full-screen</label><input type=\"file\" id=\"imgIn\" accept=\"image/*\" class=\"txt\">"
+    +         '<div class="hint">Songs you add are saved to your library automatically — next week just pick them here, no retyping. Public-domain hymns are safe to show; for modern songs, make sure your CCLI licence covers them.</div>')
+    +     card("Announcement photos / flyers","<label class=\"fld\">Pick one flyer — or select SEVERAL photos to line up (the minister reads; click Next → to move through them)</label><input type=\"file\" id=\"imgIn\" accept=\"image/*\" multiple class=\"txt\">"
     +         '<div class="row" style="margin-top:8px"><label class="chk"><input type="radio" name="imgfit" value="cover" checked> Fill screen</label><label class="chk"><input type="radio" name="imgfit" value="contain"> Fit whole image</label></div>'
-    +         '<input class="txt" id="imgCap" placeholder="Caption (optional)" style="margin-top:8px">'
+    +         '<input class="txt" id="imgCap" placeholder="Caption for a single flyer (optional)" style="margin-top:8px">'
     +         '<div class="row"><button class="btn sm primary" id="imgAdd">Add</button><button class="btn sm" id="imgNow">Send now</button></div>'
-    +         '<div class="hint">Big images are auto-shrunk to fit. Made your flyer in Canva? Export PNG/JPG and drop it here.</div>')
+    +         '<div class="hint">Select several at once to build a photo line-up — each becomes a slide you click through. Big images are auto-shrunk. Made a flyer in Canva? Export PNG/JPG and drop it here.</div>')
     +   '</div>'
     +   '<div class="col mid">'
     +     '<div class="svc-head"><h2>Order of service</h2><button class="btn sm ghost" id="btnClear">Clear all</button></div>'
@@ -852,6 +981,7 @@ body.output #app{display:none}
     +   '</div>'
     + '</div>'
     + '<div id="localStage" class="stage-scaler"></div><button class="btn" id="localExit" style="display:none">✕ Exit</button>'
+    + '<div id="themePop" class="themepop" style="display:none"></div>'
     + '<div id="toast"></div>';
 
     $("#logoMark").textContent = logoInitials();
@@ -872,12 +1002,31 @@ body.output #app{display:none}
     $("#loAdd").onclick=function(){ var c=lowerCue($("#loN").value,$("#loR").value); if(c){addCues([c]);$("#loN").value="";$("#loR").value="";} };
     $("#loNow").onclick=function(){ var c=lowerCue($("#loN").value,$("#loR").value); if(c){items.push(c);saveService();renderCues();goLiveItem(c.id);} };
 
-    // songs / hymns
-    var hs=$("#hymnSel");
-    HYMNS.forEach(function(h,i){ var o=el("option"); o.value=String(i); o.textContent=h.title; hs.appendChild(o); });
-    hs.onchange=function(){ var h = hs.value==="" ? null : HYMNS[+hs.value]; if(h){ $("#songIn").value=hymnToText(h); $("#songTitle").value=h.title; } };
-    $("#songAdd").onclick=function(){ var c=songCue($("#songTitle").value,$("#songIn").value); if(c){addCues([c]);$("#songIn").value="";$("#songTitle").value="";hs.value="";} else toast("Type or pick some lyrics first"); };
-    $("#songNow").onclick=function(){ var c=songCue($("#songTitle").value,$("#songIn").value); if(c){items.push(c);saveService();renderCues();goLiveItem(c.id);} };
+    // songs / hymns + growing library + congregational-hymn opener
+    function songOpts(){ return {intro: $("#songIntro").checked, introLabel: ($("#songIntroLabel").value||"Congregational Hymn").trim()}; }
+    function songKey(title, body){ var t=(title||"").trim(); if(!t){ var s=parseSong(body)[0]; t=(s&&s.lines[0])||""; } return t; }
+    function rememberSong(title, body){ var t=songKey(title,body); if(!t) return; libPut(t, body, false); recordUse(t); saveLib(); renderLib(); }
+    renderLib();
+    $("#libSearch").oninput=function(){ renderLib(); };
+    $("#libSel").onchange=function(){ var v=$("#libSel").value; if(v) libLoadInto(v); $("#libSel").value=""; };
+    $("#songIntro").onchange=function(){ $("#songIntroLabel").style.display=$("#songIntro").checked?"block":"none"; };
+    $("#libManage").onclick=function(){ var p=$("#libWrap"); p.style.display=(p.style.display==="none"?"block":"none"); };
+    $("#libSave").onclick=function(){
+      var t=($("#songTitle").value||"").trim(), b=$("#songIn").value;
+      if(!b.trim()){ toast("Type or paste some lyrics first"); return; }
+      if(!t){ t=songKey("",b)||"Untitled"; $("#songTitle").value=t; }
+      if(isHymnTitle(t)){ toast("“"+t+"” is already a built-in hymn"); return; }
+      var added=libPut(t,b,true); saveLib(); renderLib();
+      toast(added?("Saved “"+t+"” to your library"):("Updated “"+t+"”"));
+    };
+    $("#libExport").onclick=exportLib; $("#libImport").onclick=importLib;
+    $("#libClear").onclick=function(){ if(confirm("Remove ALL saved songs from your library? (Built-in hymns stay.)")){ lib.songs=[]; lib.used={}; saveLib(); renderLib(); toast("Library cleared"); } };
+    $("#libList").onclick=function(ev){ var btn=ev.target.closest("button"); if(!btn) return; var id=btn.getAttribute("data-load")||btn.getAttribute("data-del"); var s=libFind(id); if(!s) return;
+      if(btn.hasAttribute("data-load")){ $("#songIn").value=s.body; $("#songTitle").value=s.title; toast("Loaded “"+s.title+"” — tap Add to put it in the service"); }
+      else { lib.songs=lib.songs.filter(function(x){return x.id!==id;}); saveLib(); renderLib(); toast("Removed “"+s.title+"”"); }
+    };
+    $("#songAdd").onclick=function(){ var title=$("#songTitle").value, body=$("#songIn").value; var c=songCue(title,body,songOpts()); if(c){ rememberSong(title,body); addCues([c]); $("#songIn").value="";$("#songTitle").value="";$("#songIntro").checked=false;$("#songIntroLabel").style.display="none"; } else toast("Type or pick some lyrics first"); };
+    $("#songNow").onclick=function(){ var title=$("#songTitle").value, body=$("#songIn").value; var c=songCue(title,body,songOpts()); if(c){ rememberSong(title,body); items.push(c);saveService();renderCues();goLiveItem(c.id); } else toast("Type or pick some lyrics first"); };
 
     // flyer / image
     $("#imgAdd").onclick=function(){ makeImageCue(function(c){ if(c){addCues([c]);resetImg();} }); };
@@ -897,12 +1046,53 @@ body.output #app{display:none}
     // visible by default (gives Safari/Firefox the manual-instructions path); hide only when already installed
     if(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("#btnInstall").style.display="none";
 
-    $("#bName").oninput=$("#bTheme").oninput=function(){ brand.name=$("#bName").value; brand.theme=$("#bTheme").value; store("ss-brand",brand); $("#logoMark").textContent=logoInitials(); post({type:"brand",brand:brand}); refreshLive(); };
+    $("#bName").oninput=$("#bTheme").oninput=function(){ brand.name=$("#bName").value; brand.theme=$("#bTheme").value; store("ss-brand",brand); applyLogoMark(); post({type:"brand",brand:brand}); refreshLive(); };
 
-    $("#transSel").value=brand.trans;
-    $("#transSel").onchange=function(){ brand.trans=$("#transSel").value; window.BIBLE=curBible(); store("ss-brand",brand); retranslate(); };
-    $("#lookSel").value=brand.look;
-    $("#lookSel").onchange=function(){ brand.look=$("#lookSel").value; store("ss-brand",brand); post({type:"brand",brand:brand}); refreshLive(); };
+    // Bible version dropdown (KJV + WEB are built in; others load on demand, then cache offline)
+    var tsel=$("#transSel");
+    BIBLE_LIST.forEach(function(b){ var o=el("option"); o.value=b.id; o.textContent=b.name; tsel.appendChild(o); });
+    tsel.value=brand.trans;
+    tsel.onchange=function(){
+      var id=tsel.value;
+      if(window.BIBLES[id] && window.BIBLES[id].length){ brand.trans=id; window.BIBLE=curBible(); store("ss-brand",brand); retranslate(); return; }
+      toast("Loading "+id+"… (first time needs internet)"); tsel.disabled=true;
+      ensureBible(id,function(ok){ tsel.disabled=false;
+        if(ok){ brand.trans=id; window.BIBLE=curBible(); store("ss-brand",brand); retranslate(); }
+        else { tsel.value=brand.trans; toast("Couldn’t load "+id+" — check your connection, then try again."); }
+      });
+    };
+
+    // church logo (corner watermark)
+    function applyLogoMark(){ var m=$("#logoMark"); if(!m) return; if(brand.logo){ m.style.backgroundImage="url('"+brand.logo+"')"; m.style.backgroundSize="cover"; m.style.backgroundPosition="center"; m.textContent=""; } else { m.style.backgroundImage=""; m.textContent=logoInitials(); } }
+    function pickLogo(){ var inp=el("input"); inp.type="file"; inp.accept="image/*";
+      inp.onchange=function(){ var f=inp.files[0]; if(!f) return; downscaleLogo(f,function(url){ if(!url){ toast("Couldn’t read that image"); return; } brand.logo=url; if(typeof brand.wm==="undefined") brand.wm=true; store("ss-brand",brand); applyLogoMark(); post({type:"brand",brand:brand}); refreshLive(); if($("#themePop").style.display!=="none") buildThemePop(); toast("Logo set — it now shows on your slides"); }); };
+      inp.click(); }
+    $("#logoMark").onclick=pickLogo;
+    applyLogoMark();
+
+    // background theme picker (art + photo) + watermark controls, in a popover
+    function setBg(id){ brand.bg=id; store("ss-brand",brand); post({type:"brand",brand:brand}); refreshLive(); }
+    function buildThemePop(){
+      var pop=$("#themePop"); var cur=(brand.bg||"midnight");
+      function sw(id,type){ var cls="swatch bg-"+id+(type==="photo"?" bg-photo":"")+(id===cur?" sel":"");
+        var style=type==="photo"?(" style=\"background-image:url('"+themeURL(id)+"')\""):"";
+        return '<button class="'+cls+'" data-bg="'+esc(id)+'"'+style+'><span class="swlabel">'+esc(themeName(id))+'</span></button>'; }
+      var html='<div class="themehd"><span>Background theme</span><button class="btn sm ghost" id="themeClose">Done</button></div>';
+      html+='<div class="themesec">Hand-crafted</div><div class="themegrid">'+ART_THEMES.map(function(id){return sw(id,"art");}).join("")+'</div>';
+      if(PHOTO_THEMES.length){ html+='<div class="themesec">Photos</div><div class="themegrid">'+PHOTO_THEMES.map(function(p){return sw(p[0],"photo");}).join("")+'</div>'; }
+      html+='<div class="themesec" style="border-top:1px solid var(--line);padding-top:10px">Church logo</div>';
+      html+='<label class="chk" style="margin:4px 0"><input type="checkbox" id="wmOn"'+(brand.wm!==false?" checked":"")+'> Show my logo on slides</label>';
+      html+='<div class="row" id="wmCorners">'+["tr","tl","br","bl"].map(function(c){return '<button class="btn sm'+(brand.wmpos===c?" primary":"")+'" data-corner="'+c+'">'+({tr:"Top-right",tl:"Top-left",br:"Bot-right",bl:"Bot-left"}[c])+'</button>';}).join("")+'</div>';
+      html+='<div class="row"><button class="btn sm ghost" id="logoSet">⤒ Set / replace logo</button><button class="btn sm ghost" id="logoClear">Remove</button></div>';
+      pop.innerHTML=html;
+      pop.querySelectorAll(".swatch").forEach(function(b){ b.onclick=function(){ setBg(b.getAttribute("data-bg")); buildThemePop(); }; });
+      $("#themeClose").onclick=function(){ pop.style.display="none"; };
+      $("#wmOn").onchange=function(){ brand.wm=$("#wmOn").checked; store("ss-brand",brand); post({type:"brand",brand:brand}); refreshLive(); };
+      pop.querySelectorAll("[data-corner]").forEach(function(b){ b.onclick=function(){ brand.wmpos=b.getAttribute("data-corner"); store("ss-brand",brand); post({type:"brand",brand:brand}); refreshLive(); buildThemePop(); }; });
+      $("#logoSet").onclick=pickLogo;
+      $("#logoClear").onclick=function(){ brand.logo=null; store("ss-brand",brand); applyLogoMark(); post({type:"brand",brand:brand}); refreshLive(); buildThemePop(); toast("Logo removed"); };
+    }
+    $("#btnTheme").onclick=function(){ var pop=$("#themePop"); if(pop.style.display==="none"){ buildThemePop(); pop.style.display="block"; } else { pop.style.display="none"; } };
 
     // Global (outside #app) listeners must be attached exactly once — buildUI() can run
     // again on Open, and these targets aren't replaced, so guard against stacking them.
@@ -969,10 +1159,11 @@ body.output #app{display:none}
     });
     return sections;
   }
-  function songCue(title, text){
-    title=(title||"").trim();
+  function songCue(title, text, opts){
+    title=(title||"").trim(); opts=opts||{};
     var secs=parseSong(text); if(!secs.length) return null;
     var slides=[];
+    if(opts.intro){ slides.push({kind:"songintro", label:(opts.introLabel||"Congregational Hymn"), title:title||secs[0].lines[0]}); }
     secs.forEach(function(sec){
       for(var i=0;i<sec.lines.length;i+=6){
         slides.push({kind:"song", section:sec.name, lines:sec.lines.slice(i,i+6), songtitle:title});
@@ -985,31 +1176,132 @@ body.output #app{display:none}
     return h.sections.map(function(s){ return (s.name?"["+s.name+"]\n":"")+s.lines.join("\n"); }).join("\n\n");
   }
 
-  // ----- flyer / image (downscaled to <=1920x1080 to keep file small) -----
+  // ===================================================================
+  // GROWING SONG LIBRARY (localStorage; export/import; least-recently-used surfacing)
+  // ===================================================================
+  function normTitle(t){ return String(t==null?"":t).trim().toLowerCase().replace(/\s+/g," "); }
+  function loadLib(){ var l=load("ss-songlib",null); if(!l||typeof l!=="object") l={}; if(!Array.isArray(l.songs)) l.songs=[]; if(!l.used||typeof l.used!=="object") l.used={}; return l; }
+  var lib = loadLib();
+  function saveLib(){ store("ss-songlib", lib); }
+  function isHymnTitle(t){ var k=normTitle(t); for(var i=0;i<HYMNS.length;i++){ if(normTitle(HYMNS[i].title)===k) return true; } return false; }
+  function recordUse(title){ var k=normTitle(title); if(!k) return; var u=lib.used[k]||{last:0,n:0}; u.last=Date.now(); u.n=(u.n||0)+1; lib.used[k]=u; }
+  function usedOf(title){ return lib.used[normTitle(title)]||null; }
+  function agoLabel(ms){ if(!ms) return "new"; var d=Math.floor((Date.now()-ms)/86400000); if(d<=0) return "today"; if(d===1) return "yesterday"; if(d<30) return d+"d ago"; try{return new Date(ms).toLocaleDateString(undefined,{month:"short",day:"numeric"});}catch(e){return "a while ago";} }
+  function freshCmp(ta,tb){ var ua=usedOf(ta),ub=usedOf(tb); var la=ua?ua.last:0,lb=ub?ub.last:0; if(la!==lb) return la-lb; return String(ta).localeCompare(String(tb)); }
+  // add/update a custom song; returns true if newly added. Built-in hymns are never duplicated into the list.
+  function libPut(title, body, updateBody){
+    title=(title||"").trim(); body=(body||"");
+    if(!title || !body.trim() || isHymnTitle(title)) return false;
+    var k=normTitle(title);
+    for(var i=0;i<lib.songs.length;i++){ if(normTitle(lib.songs[i].title)===k){ if(updateBody){ lib.songs[i].body=body; lib.songs[i].title=title; } return false; } }
+    lib.songs.push({id:uid(), title:title, body:body, created:Date.now()});
+    return true;
+  }
+  function libFind(id){ for(var i=0;i<lib.songs.length;i++){ if(lib.songs[i].id===id) return lib.songs[i]; } return null; }
+  function renderLib(){
+    var sel=$("#libSel"); if(!sel) return;
+    var q=normTitle($("#libSearch")?$("#libSearch").value:"");
+    function match(title,body){ if(!q) return true; return normTitle(title).indexOf(q)>=0 || String(body||"").toLowerCase().indexOf(q)>=0; }
+    var mine=lib.songs.filter(function(s){return match(s.title,s.body);}).slice().sort(function(a,b){return freshCmp(a.title,b.title);});
+    var hyms=HYMNS.map(function(h,i){return {h:h,i:i};}).filter(function(o){return match(o.h.title,"");}).sort(function(a,b){return freshCmp(a.h.title,b.h.title);});
+    var html='<option value="">— load a saved song or hymn —</option>';
+    if(mine.length){ html+='<optgroup label="Your songs ('+lib.songs.length+')">'; mine.forEach(function(s){ var u=usedOf(s.title); html+='<option value="s:'+esc(s.id)+'">'+esc(s.title)+' — '+esc(agoLabel(u?u.last:0))+'</option>'; }); html+='</optgroup>'; }
+    html+='<optgroup label="Hymns (built-in)">'; hyms.forEach(function(o){ var u=usedOf(o.h.title); html+='<option value="h:'+o.i+'">'+esc(o.h.title)+' — '+esc(agoLabel(u?u.last:0))+'</option>'; }); html+='</optgroup>';
+    sel.innerHTML=html;
+    var panel=$("#libList");
+    if(panel){
+      if(!lib.songs.length){ panel.innerHTML='<div class="hint" style="margin:0">No saved songs yet. Add a song below and it’s remembered here automatically — next week you just pick it.</div>'; }
+      else{
+        panel.innerHTML="";
+        lib.songs.slice().sort(function(a,b){return freshCmp(a.title,b.title);}).forEach(function(s){
+          var u=usedOf(s.title);
+          var row=el("div","librow");
+          row.innerHTML='<span class="libt">'+esc(s.title)+'</span><span class="libago">'+esc(agoLabel(u?u.last:0))+(u&&u.n?' · '+u.n+'×':'')+'</span>'
+            +'<button class="btn sm" data-load="'+esc(s.id)+'">Load</button><button class="btn sm ghost" data-del="'+esc(s.id)+'" title="Remove from library">🗑</button>';
+          panel.appendChild(row);
+        });
+      }
+    }
+    var cnt=$("#libCount"); if(cnt) cnt.textContent = lib.songs.length? (lib.songs.length+(lib.songs.length===1?" song":" songs")+" saved") : "";
+  }
+  function libLoadInto(v){
+    if(!v) return;
+    if(v.indexOf("s:")===0){ var s=libFind(v.slice(2)); if(s){ $("#songIn").value=s.body; $("#songTitle").value=s.title; } }
+    else if(v.indexOf("h:")===0){ var h=HYMNS[+v.slice(2)]; if(h){ $("#songIn").value=hymnToText(h); $("#songTitle").value=h.title; } }
+  }
+  function exportLib(){
+    var blob=new Blob([JSON.stringify({app:"scripture-stage-songlib",version:1,songs:lib.songs,used:lib.used},null,2)],{type:"application/json"});
+    var a=el("a"); a.href=URL.createObjectURL(blob); a.download="scripture-stage-song-library.json"; a.click();
+    toast(lib.songs.length+" song"+(lib.songs.length===1?"":"s")+" exported");
+  }
+  function importLib(){
+    var inp=el("input"); inp.type="file"; inp.accept=".json,application/json";
+    inp.onchange=function(){ var f=inp.files[0]; if(!f) return; var r=new FileReader();
+      r.onload=function(){ try{
+        var d=JSON.parse(r.result);
+        var incoming=Array.isArray(d.songs)?d.songs:(Array.isArray(d)?d:null);
+        if(!incoming){ toast("That isn’t a song-library file"); return; }
+        var added=0;
+        incoming.forEach(function(s){ if(!s||!s.title||!s.body||isHymnTitle(s.title)) return; var k=normTitle(s.title);
+          for(var i=0;i<lib.songs.length;i++){ if(normTitle(lib.songs[i].title)===k) return; }
+          lib.songs.push({id:uid(),title:String(s.title),body:String(s.body),created:Date.now()}); added++; });
+        if(d.used&&typeof d.used==="object"){ Object.keys(d.used).forEach(function(k){ var inu=d.used[k]||{}; var cur=lib.used[k]||{last:0,n:0}; lib.used[k]={last:Math.max(cur.last||0,inu.last||0),n:(cur.n||0)+(inu.n||0)}; }); }
+        saveLib(); renderLib();
+        toast(added?("Imported "+added+" new song"+(added===1?"":"s")):"Already had those songs — nothing new added");
+      }catch(e){ toast("Couldn’t read that library file"); } };
+      r.readAsText(f); };
+    inp.click();
+  }
+
+  // ----- flyer / image (downscaled to <=1920x1080 to keep file small; supports a multi-photo line-up) -----
   function resetImg(){ var i=$("#imgIn"); if(i)i.value=""; var c=$("#imgCap"); if(c)c.value=""; }
-  function makeImageCue(cb){
-    var fi=$("#imgIn"), f=fi&&fi.files&&fi.files[0];
-    if(!f){ toast("Choose an image file first"); cb(null); return; }
-    var fit=(document.querySelector('input[name=imgfit]:checked')||{}).value||"cover";
-    var cap=($("#imgCap").value||"").trim();
+  function downscaleImage(file, cb){   // -> data-URL (jpeg, <=1920x1080) or null
     var r=new FileReader();
     r.onload=function(){
       var img=new Image();
       img.onload=function(){
         var sc=Math.min(1,1920/img.width,1080/img.height);
         var w=Math.max(1,Math.round(img.width*sc)), h=Math.max(1,Math.round(img.height*sc));
-        var cv=el("canvas"); cv.width=w; cv.height=h;
-        var out;
+        var cv=el("canvas"); cv.width=w; cv.height=h; var out;
         try{ cv.getContext("2d").drawImage(img,0,0,w,h); out=cv.toDataURL("image/jpeg",0.82); }catch(e){ out=r.result; }
         if(r.result && r.result.length < out.length) out=r.result; // keep whichever is smaller
-        var label=(f.name||"Image").replace(/\.[a-z0-9]+$/i,"").slice(0,42)||"Image";
-        cb({id:uid(),type:"image",label:label,sub:(fit==="cover"?"fill":"fit")+(cap?" · caption":""),slides:[{kind:"image",src:out,fit:fit,caption:cap}]});
+        cb(out);
       };
-      img.onerror=function(){ toast("Couldn’t read that image"); cb(null); };
+      img.onerror=function(){ cb(null); };
       img.src=r.result;
     };
-    r.onerror=function(){ toast("Couldn’t read that file"); cb(null); };
-    r.readAsDataURL(f);
+    r.onerror=function(){ cb(null); };
+    r.readAsDataURL(file);
+  }
+  // church logo -> small PNG data-URL (keeps transparency) for the corner watermark
+  function downscaleLogo(file, cb){
+    var r=new FileReader();
+    r.onload=function(){ var img=new Image();
+      img.onload=function(){ var mx=240; var sc=Math.min(1,mx/img.width,mx/img.height); var w=Math.max(1,Math.round(img.width*sc)),h=Math.max(1,Math.round(img.height*sc));
+        var cv=el("canvas"); cv.width=w; cv.height=h; var out; try{ cv.getContext("2d").drawImage(img,0,0,w,h); out=cv.toDataURL("image/png"); }catch(e){ out=r.result; } if(r.result&&r.result.length<out.length) out=r.result; cb(out); };
+      img.onerror=function(){ cb(null); }; img.src=r.result; };
+    r.onerror=function(){ cb(null); }; r.readAsDataURL(file);
+  }
+  // Select several photos at once -> ONE cue with a slide per photo (click Next to walk through them).
+  function makeImageCue(cb){
+    var fi=$("#imgIn"), files=(fi&&fi.files)?Array.prototype.slice.call(fi.files):[];
+    if(!files.length){ toast("Choose one or more image files first"); cb(null); return; }
+    var fit=(document.querySelector('input[name=imgfit]:checked')||{}).value||"cover";
+    var cap=($("#imgCap").value||"").trim();
+    var slots=new Array(files.length), done=0;
+    files.forEach(function(f,idx){
+      downscaleImage(f,function(out){
+        if(out) slots[idx]={kind:"image",src:out,fit:fit,caption:(files.length===1?cap:"")};
+        if(++done===files.length){
+          var slides=slots.filter(Boolean);
+          if(!slides.length){ toast("Couldn’t read "+(files.length>1?"those images":"that image")); cb(null); return; }
+          var first=(files[0].name||"Photos").replace(/\.[a-z0-9]+$/i,"").slice(0,40)||"Photos";
+          var label=files.length>1 ? (files.length+" photos") : first;
+          var sub=files.length>1 ? (slides.length+" slides") : ((fit==="cover"?"fill":"fit")+(cap?" · caption":""));
+          cb({id:uid(),type:"image",label:label,sub:sub,slides:slides});
+        }
+      });
+    });
   }
 
   // ----- switch the whole service between translations -----
@@ -1019,7 +1311,7 @@ body.output #app{display:none}
       if(it.type!=="scripture") return;
       var ref=SS.parseReference(it.label); if(!ref) return;
       var p=SS.getPassage(B, ref); if(!p.ok) return;
-      it.slides=SS.chunkPassage(p,{maxWords:28}).map(function(s){return {kind:"scripture",ref:s.ref,text:s.text,trans:brand.trans};});
+      it.slides=SS.chunkPassage(p,{maxWords:28}).map(function(s){return {kind:"scripture",ref:s.ref,text:s.text,verses:s.verses,trans:brand.trans};});
       it.sub=it.slides.length+" slide"+(it.slides.length>1?"s":"")+" · "+brand.trans;
       // the new translation may re-chunk to fewer slides; keep the live pointer valid so we don't drop to the logo mid-reading
       if(it.id===live.itemId && live.slideIdx > it.slides.length-1) live.slideIdx = Math.max(0, it.slides.length-1);
@@ -1128,7 +1420,14 @@ body.output #app{display:none}
   function openFile(){
     var inp=el("input"); inp.type="file"; inp.accept=".json,application/json";
     inp.onchange=function(){ var f=inp.files[0]; if(!f)return; var r=new FileReader();
-      r.onload=function(){ try{ var d=JSON.parse(r.result); if(d.items){ items=d.items; if(d.brand){brand=d.brand; store("ss-brand",brand);} saveService(); buildUI(); refreshLive(); toast("Service loaded"); } }catch(e){ toast("Couldn’t read that file"); } };
+      r.onload=function(){ try{ var d=JSON.parse(r.result); if(d.items){ items=d.items;
+          if(d.brand){ brand=normalizeBrand(d.brand); store("ss-brand",brand); window.BIBLE=curBible();
+            // a saved service may use an on-demand version not yet fetched — load it, then re-chunk to it
+            if(BIBLE_FILE[brand.trans] && !(window.BIBLES[brand.trans] && window.BIBLES[brand.trans].length)){
+              ensureBible(brand.trans, function(ok){ if(ok){ window.BIBLE=curBible(); retranslate(); } });
+            }
+          }
+          saveService(); buildUI(); refreshLive(); toast("Service loaded"); } }catch(e){ toast("Couldn’t read that file"); } };
       r.readAsText(f); };
     inp.click();
   }
@@ -1152,7 +1451,7 @@ body.output #app{display:none}
     var out=[];
     out.push({id:uid(),type:"title",label:"FAR ABOVE",sub:"Welcome",slides:[{kind:"title",title:"FAR ABOVE",subtitle:"Welcome to Winners Chapel"}]});
     function scr(ref){ var p=SS.getPassage(window.BIBLE, SS.parseReference(ref)); if(!p.ok) return;
-      var slides=SS.chunkPassage(p,{maxWords:28}).map(function(s){return {kind:"scripture",ref:s.ref,text:s.text,trans:"KJV"};});
+      var slides=SS.chunkPassage(p,{maxWords:28}).map(function(s){return {kind:"scripture",ref:s.ref,text:s.text,verses:s.verses,trans:"KJV"};});
       out.push({id:uid(),type:"scripture",label:p.label,sub:slides.length+" slides · KJV",slides:slides}); }
     scr("Psalm 23");
     scr("Ephesians 1:20-21");
@@ -1171,6 +1470,12 @@ body.output #app{display:none}
   buildUI();
   renderCues();
   refreshLive();
+  // a saved service may be set to an on-demand version — fetch it in the background, then re-render
+  if(BIBLE_FILE[brand.trans] && !(window.BIBLES[brand.trans] && window.BIBLES[brand.trans].length)){
+    ensureBible(brand.trans, function(ok){ if(ok){ window.BIBLE=curBible(); retranslate(); } });
+  }
+  // dismiss the theme popover when clicking outside it
+  document.addEventListener("mousedown", function(e){ var pop=$("#themePop"); if(!pop||pop.style.display==="none") return; if(e.target.closest&&(e.target.closest("#themePop")||e.target.closest("#btnTheme"))) return; pop.style.display="none"; });
 })();
 </script>
 <script>
