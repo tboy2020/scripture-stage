@@ -125,6 +125,24 @@ input[type=file].txt{padding:7px;font-size:12px}
 .stormeter.warn{color:#ff8f8f;border-color:#5a1f1f}
 /* team collaboration panel */
 .collabpop{position:fixed;top:56px;right:14px;z-index:400;width:330px;max-width:calc(100vw - 28px);max-height:calc(100vh - 76px);overflow:auto;background:var(--panel);border:1px solid var(--gold-soft);border-radius:14px;padding:14px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.flyerpop{position:fixed;top:56px;right:14px;z-index:400;width:440px;max-width:calc(100vw - 28px);max-height:calc(100vh - 76px);overflow:auto;background:var(--panel);border:1px solid var(--gold-soft);border-radius:14px;padding:14px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.fp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.fp-head b{font-size:15px}
+.fp-sec{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:14px 0 6px;font-weight:700}
+.fp-hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+.fp-sets{display:flex;flex-direction:column;gap:6px}
+.fp-set{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+.fp-setn{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fp-setn .sub{font-size:11px;color:var(--muted);font-weight:400}
+.fp-setc{display:flex;gap:5px;flex:none}
+.fp-recall{display:flex;flex-direction:column;gap:10px}
+.fp-rgh{font-size:11px;color:var(--gold);font-weight:700;margin-bottom:5px}
+.fp-rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fp-flyer{position:relative;aspect-ratio:16/9;border-radius:9px;border:1px solid var(--line);overflow:hidden;padding:0;background:#000;cursor:pointer}
+.fp-flyer img{width:100%;height:100%;object-fit:cover;display:block}
+.fp-flyer span{position:absolute;left:0;right:0;bottom:0;font-size:10px;font-weight:600;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));padding:12px 4px 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fp-flyer:hover{border-color:var(--cue);outline:1px solid var(--cue)}
+.fp-empty{font-size:12px;color:var(--muted);padding:8px;text-align:center}
 .collabhd{font-size:14px;font-weight:800;color:var(--gold);margin-bottom:4px}
 .collabsec{font-size:12px;color:var(--muted);line-height:1.45;margin:6px 0}
 .collabor{font-size:11px;color:var(--muted);text-align:center;margin:12px 0 6px;text-transform:uppercase;letter-spacing:1px}
@@ -146,6 +164,25 @@ input[type=file].txt{padding:7px;font-size:12px}
 .screen.live{border-color:var(--live)}
 .nav{display:flex;gap:8px;margin:10px 0 2px}
 .nav .btn{flex:1;justify-content:center}
+.prevscrub{display:flex;gap:6px}
+.prevscrub .btn{padding:2px 12px;font-size:18px;line-height:1;min-width:38px;min-height:30px}
+/* Flyer / photo rows: named, draggable, finger-friendly controls */
+.flyerlist{flex-basis:100%;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.flyerrow{display:flex;align-items:center;gap:8px;background:#0e1116;border:1px solid var(--line);border-radius:9px;padding:6px 8px}
+.flyerrow.dragging{opacity:.45}
+.flyerrow.dragover{border-color:var(--cue);box-shadow:0 0 0 2px var(--cue) inset}
+.fr-grip{cursor:grab;color:var(--muted);font-size:13px;letter-spacing:-2px;user-select:none;flex:none}
+.fr-thumb{width:54px;height:36px;object-fit:cover;border-radius:5px;flex:none;background:#000;border:1px solid #2a2a33}
+.fr-name{flex:1;min-width:0;background:#12151b;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:12.5px;padding:6px 8px;font-family:var(--ui)}
+.fr-name:focus{outline:none;border-color:var(--gold-soft)}
+.fr-ctl{display:flex;gap:4px;flex:none}
+.fr-ctl button{min-width:34px;height:32px;border-radius:7px;background:#1a1f27;border:1px solid var(--line);color:var(--ink);font-size:15px;cursor:pointer;display:grid;place-items:center}
+.fr-ctl button:not(:disabled):hover{border-color:var(--gold-soft)}
+.fr-ctl button:disabled{opacity:.3;cursor:default}
+.fr-ctl button[data-del]{color:#ff9a90}
+.fr-ctl button[data-del]:hover{background:var(--live);color:#fff;border-color:var(--live)}
+/* On touch (no hover), always show the cue's move/remove controls */
+@media (hover:none){.cue .ctl{opacity:1}}
 .kbd{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.7}
 .kbd kbd{background:#000;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-family:var(--ui);font-size:10px;color:var(--ink)}
 
@@ -287,6 +324,13 @@ body.output #app{display:none}
 .swatch:hover{border-color:var(--gold-soft)}
 .swatch.sel{outline:2px solid var(--gold);border-color:var(--gold)}
 .swatch .swlabel{position:absolute;left:0;right:0;bottom:0;font-size:10px;font-weight:600;color:#fff;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78));padding:12px 4px 3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.themetgl{display:flex;align-items:center;gap:6px;margin:6px 0 8px;flex-wrap:wrap}
+.themetgl-l{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-right:2px}
+.themehint{font-size:11px;color:var(--muted);margin:0 0 8px;line-height:1.5}
+.themehint a{color:var(--gold)}
+.swwrap{position:relative}
+.swdel{position:absolute;top:3px;right:3px;width:20px;height:20px;line-height:18px;padding:0;font-size:13px;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;border:none;cursor:pointer;display:grid;place-items:center;z-index:2}
+.swdel:hover{background:var(--live)}
 #wmCorners .btn{flex:1;justify-content:center;font-size:11px;padding:6px 4px}
 </style>
 </head>
@@ -633,7 +677,9 @@ body.output #app{display:none}
   var ART_THEMES = ["midnight","royal","charcoal","ember","ember-nebula","blue-nebula","violet-nebula","gold-nebula","green-aurora","teal-deep","starfield","rose-dawn","ocean-grad","forest-grad","indigo","slate","sunset-grad","aurora","gold-bokeh","plain"];
   var PHOTO_THEMES = [["ocean-sunrise","Ocean Sunrise"],["mountain-dawn","Mountain Dawn"],["wheat-field","Wheat Field"],["dramatic-sky","Glory Sky"],["forest-light","Forest Light"],["still-water","Still Waters"],["autumn-gold","Autumn Gold"],["starry-night","Starry Night"],["desert-dawn","Desert Dawn"],["snow-peaks","Snow Peaks"],["green-hills","Green Hills"],["lavender-field","Lavender Field"],["candle-glow","Candle Glow"],["waterfall","Waterfall"],["golden-clouds","Golden Clouds"],["seaside-cliff","Seaside Cliff"]];
   var PHOTO_SET = {}; PHOTO_THEMES.forEach(function(p){ PHOTO_SET[p[0]]=true; });
-  function resolveTheme(id){ id=id||"midnight"; if(PHOTO_SET[id]) return {id:id,type:"photo"}; if(ART_NAMES[id]) return {id:id,type:"art"}; return {id:"midnight",type:"art"}; }
+  function resolveTheme(id, data){ id=id||"midnight";
+    if(/^custom:/.test(id)){ return data ? {id:id,type:"custom",data:data} : {id:"midnight",type:"art"}; }
+    if(PHOTO_SET[id]) return {id:id,type:"photo"}; if(ART_NAMES[id]) return {id:id,type:"art"}; return {id:"midnight",type:"art"}; }
   function themeURL(id){ return "themes/"+id+".jpg"; }
   function themeName(id){ if(ART_NAMES[id]) return ART_NAMES[id]; for(var i=0;i<PHOTO_THEMES.length;i++){ if(PHOTO_THEMES[i][0]===id) return PHOTO_THEMES[i][1]; } return id; }
 
@@ -712,10 +758,13 @@ body.output #app{display:none}
     b = b || brand;
     var stage = scaler.querySelector(".stage");
     if(!stage){ stage = el("div","stage"); scaler.appendChild(stage); }
-    var th = resolveTheme(b.bg || brand.bg);
+    var isSong = slide && (slide.kind==="song"||slide.kind==="songintro");
+    var useSong = isSong && b.bgSong;                     // per-type override: songs/hymns can use their own background
+    var th = resolveTheme(useSong ? b.bgSong : (b.bg||brand.bg), useSong ? b.bgSongData : b.bgData);
     var blankSlide = (!slide || slide.kind==="blank");   // blackout must be truly black — no photo bg or overlay
-    stage.className = "stage "+slideClass(slide)+" bg-"+th.id+((th.type==="photo"&&!blankSlide)?" bg-photo":"");
-    stage.style.backgroundImage = (th.type==="photo"&&!blankSlide) ? ("url('"+themeURL(th.id)+"')") : "";
+    var photoish = (th.type==="photo"||th.type==="custom");
+    stage.className = "stage "+slideClass(slide)+" bg-"+(th.type==="custom"?"custom":th.id)+((photoish&&!blankSlide)?" bg-photo":"");
+    stage.style.backgroundImage = (photoish&&!blankSlide) ? ("url('"+(th.type==="custom"?th.data:themeURL(th.id))+"')") : "";
     stage.innerHTML = slideInner(slide, b);
     // caption overlay (persists across slides) — never over a blackout screen
     if(caption && caption.trim() && (!slide || slide.kind!=="blank")){
@@ -914,27 +963,34 @@ body.output #app{display:none}
     if(u.mode==="slide"){ var f=flat(), ok=false; for(var i=0;i<f.length;i++){ if(f[i].itemId===u.itemId && f[i].slideIdx===u.slideIdx){ ok=true; break; } }
       if(!ok){ undoState=null; toast("Can’t undo — that slide is no longer in the service."); return; } }
     captureUndo(); mode=u.mode; live.itemId=u.itemId; live.slideIdx=u.slideIdx; curCaption=u.caption; armed=null; refreshLive(); toast("Put the last slide back on screen."); }
-  function goToFlat(i){
-    var f=flat(); if(i<0||i>=f.length) return;
-    captureUndo();
-    live.itemId=f[i].itemId; live.slideIdx=f[i].slideIdx; mode="slide"; armed=null; refreshLive();
-  }
+  function commitLive(i){ var f=flat(); if(i<0||i>=f.length) return; captureUndo(); live.itemId=f[i].itemId; live.slideIdx=f[i].slideIdx; mode="slide"; }
+  function goToFlat(i){ var f=flat(); if(i<0||i>=f.length) return; commitLive(i); armed=null; refreshLive(); }
   function goLiveItem(itemId){
     var f=flat(); for(var i=0;i<f.length;i++){ if(f[i].itemId===itemId){ goToFlat(i); return; } }
   }
-  // ----- Preview → Take: a click/cue only ARMS "Up next" (yellow); only a Take puts it ON SCREEN (red) -----
+  // ----- Preview (yellow) vs Program (red) -----
+  // The arrow keys move the PREVIEW cursor only; nothing reaches the screen until Enter / Take.
+  // armedFlat() = the flat index the preview cursor points at (what a Take will commit).
   function armedFlat(){
-    var f=flat();
+    var f=flat(); if(!f.length) return -1;
     if(armed){ for(var i=0;i<f.length;i++){ if(f[i].itemId===armed.itemId && f[i].slideIdx===armed.slideIdx) return i; } }
     var li=liveFlatIndex();
-    if(mode==="slide"){ return (li>=0 && li+1<f.length)? li+1 : -1; }
-    if(li>=0) return li;      // coming back from Blackout/Standby → resume the slide that was live
-    return f.length? 0 : -1;
+    if(mode==="slide"){ return (li>=0 && li+1<f.length)? li+1 : (li>=0? li : 0); }
+    if(li>=0) return li;      // coming back from Blackout/Standby → preview the slide that was live
+    return 0;
+  }
+  function setPreview(i){ var f=flat(); if(i<0||i>=f.length) return; armed={itemId:f[i].itemId, slideIdx:f[i].slideIdx}; refreshPreview(); }
+  function previewStep(delta){ var f=flat(); if(!f.length) return; var i=armedFlat(); if(i<0) i=0; setPreview(Math.max(0, Math.min(f.length-1, i+delta))); }
+  function previewCue(delta){ var f=flat(); if(!f.length||!items.length) return; var i=armedFlat(); if(i<0) i=0;
+    var curId=f[i].itemId, pos=0; for(var k=0;k<items.length;k++){ if(items[k].id===curId){ pos=k; break; } }
+    var np=Math.max(0, Math.min(items.length-1, pos+delta));
+    for(var j=0;j<f.length;j++){ if(f[j].itemId===items[np].id){ setPreview(j); return; } }
   }
   function arm(itemId, slideIdx){ armed={itemId:itemId, slideIdx:(slideIdx||0)}; refreshPreview(); }
-  function take(){ var i=armedFlat(); if(i<0) return; armed=null; goToFlat(i); }
-  function next(){ take(); }
-  function prev(){ if(mode!=="slide") return; var i=liveFlatIndex(); if(i>0) goToFlat(i-1); }
+  // Take = commit the previewed (yellow) slide to the screen (red), then move the preview one ahead.
+  function take(){ var f=flat(); var i=armedFlat(); if(i<0) return; commitLive(i); armed=(i+1<f.length)?{itemId:f[i+1].itemId, slideIdx:f[i+1].slideIdx}:null; refreshLive(); }
+  function next(){ previewStep(1); }
+  function prev(){ previewStep(-1); }
   function blackout(){ captureUndo(); mode = (mode==="blank"?"slide":"blank"); if(mode==="slide" && liveFlatIndex()<0) mode="logo"; if(mode==="blank"){ curCaption=""; post({type:"caption",text:""}); } refreshLive(); }
   function showLogo(){ captureUndo(); mode="logo"; refreshLive(); }
 
@@ -964,6 +1020,17 @@ body.output #app{display:none}
       it.sub=n>1?(n+" slides"):"1 photo"; }
     else { it.sub=n+" slide"+(n>1?"s":""); }
   }
+  // move an image slide from one position to another within a cue (keeps the live pointer on the same photo)
+  function movePhoto(it, from, to){
+    if(from==null||to==null||isNaN(from)||isNaN(to)||from===to) return;
+    if(from<0||to<0||from>=it.slides.length||to>=it.slides.length) return;
+    var moved=it.slides.splice(from,1)[0];
+    it.slides.splice(to,0,moved);
+    if(it.id===live.itemId){ var li=live.slideIdx;
+      if(li===from) li=to; else { if(from<li) li--; if(to<=li) li++; }
+      live.slideIdx=Math.max(0,Math.min(it.slides.length-1,li)); }
+    relabelPhotoCue(it); saveService(); renderCues(); refreshPreview(); if(it.id===live.itemId) cbPushLive();
+  }
   function renderCues(){
     var host=$("#svcList"); host.innerHTML="";
     if(!items.length){ $("#svcEmpty").style.display="block"; updateStorageMeter(); return; }
@@ -972,17 +1039,21 @@ body.output #app{display:none}
       var isLive = (mode==="slide" && live.itemId===it.id);
       var isArmed = !!(armed && armed.itemId===it.id);
       var c=el("div","cue"+(isLive?" islive":"")+(isArmed?" isarmed":""));
-      // reorderable + deletable photo strip for ANY cue that carries photos (flyers AND hymn photos)
+      // Flyer / photo rows for ANY cue carrying photos (flyers AND hymn photos) — named, draggable, big touch controls
       var imgIdxs=(it.slides||[]).map(function(sl,i){return sl.kind==="image"?i:-1;}).filter(function(i){return i>=0;});
       var thumbs="";
       if(imgIdxs.length && it.slides.length>1){
-        thumbs='<div class="cuethumbs">'+imgIdxs.map(function(si,pos){
-          return '<span class="cuethumb"><img src="'+esc(it.slides[si].src||"")+'" alt="">'
-            +'<span class="cuethumbctl">'
-            +'<button data-mv="up" data-ph="'+si+'" title="Move photo earlier"'+(pos===0?' disabled':'')+'>‹</button>'
-            +'<button data-mv="dn" data-ph="'+si+'" title="Move photo later"'+(pos===imgIdxs.length-1?' disabled':'')+'>›</button>'
-            +'<button data-del="'+si+'" title="Delete this photo">×</button>'
-            +'</span></span>';
+        thumbs='<div class="flyerlist">'+imgIdxs.map(function(si,pos){
+          var sl=it.slides[si]; var nm=sl.name||sl.caption||("Flyer "+(pos+1));
+          return '<div class="flyerrow" draggable="true" data-ph="'+si+'">'
+            +'<span class="fr-grip" title="Drag to reorder" aria-hidden="true">⠿</span>'
+            +'<img class="fr-thumb" src="'+esc(sl.thumb||sl.src||"")+'" alt="">'
+            +'<input class="fr-name" type="text" value="'+esc(nm)+'" data-ph="'+si+'" title="Rename this flyer" aria-label="Flyer name">'
+            +'<span class="fr-ctl">'
+            +'<button data-mv="up" data-ph="'+si+'" title="Move earlier" aria-label="Move earlier"'+(pos===0?' disabled':'')+'>↑</button>'
+            +'<button data-mv="dn" data-ph="'+si+'" title="Move later" aria-label="Move later"'+(pos===imgIdxs.length-1?' disabled':'')+'>↓</button>'
+            +'<button data-del="'+si+'" title="Delete this flyer" aria-label="Delete this flyer">✕</button>'
+            +'</span></div>';
         }).join("")+'</div>';
       }
       var tag = isLive?'<span class="cuetag live">ON SCREEN</span>':(isArmed?'<span class="cuetag next">NEXT</span>':'');
@@ -1010,7 +1081,7 @@ body.output #app{display:none}
             var pos=ii.indexOf(si), sp=(mv==="up"?pos-1:pos+1);
             if(pos>=0 && sp>=0 && sp<ii.length){ var A=ii[pos],B=ii[sp],t=it.slides[A]; it.slides[A]=it.slides[B]; it.slides[B]=t;
               if(it.id===live.itemId){ if(live.slideIdx===A) live.slideIdx=B; else if(live.slideIdx===B) live.slideIdx=A; } }
-            saveService(); renderCues(); refreshLive(); return;
+            relabelPhotoCue(it); saveService(); renderCues(); refreshPreview(); if(it.id===live.itemId) cbPushLive(); return;
           }
           var a=b.getAttribute("data-a");
           if(a==="up"&&idx>0){ items.splice(idx-1,0,items.splice(idx,1)[0]); }
@@ -1018,9 +1089,25 @@ body.output #app{display:none}
           if(a==="rm"){ items.splice(idx,1); }
           saveService(); renderCues(); refreshLive(); return;
         }
+        if(ev.target.closest(".flyerlist")) return;   // renaming or grabbing a flyer — don't cue the whole cue
         arm(it.id, 0);   // a click only CUES it up (yellow) — Take puts it on screen (red)
       });
       c.addEventListener("dblclick",function(ev){ if(ev.target.closest("button")) return; arm(it.id,0); take(); });
+      (function(){ var fl=c.querySelector(".flyerlist"); if(!fl) return;
+        fl.querySelectorAll(".fr-name").forEach(function(inp){
+          inp.addEventListener("click",function(ev){ ev.stopPropagation(); });
+          inp.addEventListener("keydown",function(ev){ ev.stopPropagation(); if(ev.key==="Enter"){ ev.preventDefault(); inp.blur(); } });
+          inp.addEventListener("change",function(){ var si=parseInt(inp.getAttribute("data-ph"),10); if(it.slides[si]) it.slides[si].name=inp.value.trim(); relabelPhotoCue(it); saveService(); });
+        });
+        var dragFrom=null;
+        fl.querySelectorAll(".flyerrow").forEach(function(row){
+          row.addEventListener("dragstart",function(ev){ dragFrom=parseInt(row.getAttribute("data-ph"),10); row.classList.add("dragging"); try{ev.dataTransfer.effectAllowed="move"; ev.dataTransfer.setData("text/plain",String(dragFrom));}catch(e){} });
+          row.addEventListener("dragend",function(){ row.classList.remove("dragging"); fl.querySelectorAll(".flyerrow").forEach(function(r){r.classList.remove("dragover");}); });
+          row.addEventListener("dragover",function(ev){ ev.preventDefault(); try{ev.dataTransfer.dropEffect="move";}catch(e){} row.classList.add("dragover"); });
+          row.addEventListener("dragleave",function(){ row.classList.remove("dragover"); });
+          row.addEventListener("drop",function(ev){ ev.preventDefault(); ev.stopPropagation(); var to=parseInt(row.getAttribute("data-ph"),10); movePhoto(it, dragFrom, to); dragFrom=null; });
+        });
+      })();
       host.appendChild(c);
     });
     updateStorageMeter();
@@ -1077,6 +1164,7 @@ body.output #app{display:none}
     +         '<div class="row"><button class="btn sm primary" id="prAdd">Add</button><button class="btn sm" id="prNow">Cue next</button></div>')
     +     card("Announcement / flyer","<label class=\"fld\">Heading</label><input class=\"txt\" id=\"anT\" placeholder=\"Shiloh Thanksgiving\">"
     +         '<label class="fld">Lines</label><textarea id="anB" placeholder="Sunday 9:00 AM&#10;Faith Tabernacle, Columbus&#10;Come expectant"></textarea>'
+    +         '<label class="fld" style="margin-top:8px">Flyer photo(s) for this announcement (optional) — add a heading, a flyer image, or both</label><input type="file" id="anImg" accept="image/*" multiple class="txt">'
     +         '<div class="row"><button class="btn sm primary" id="anAdd">Add</button><button class="btn sm" id="anNow">Cue next</button></div>')
     +     card("Title / theme","<label class=\"fld\">Big title</label><input class=\"txt\" id=\"tiT\" placeholder=\"FAR ABOVE\">"
     +         '<label class="fld">Subtitle</label><input class="txt" id="tiS" placeholder="Shiloh 2026">'
@@ -1106,7 +1194,8 @@ body.output #app{display:none}
     +         '<div class="row" style="margin-top:8px"><label class="chk"><input type="radio" name="imgfit" value="cover" checked> Fill screen</label><label class="chk"><input type="radio" name="imgfit" value="contain"> Fit whole image</label></div>'
     +         '<input class="txt" id="imgCap" placeholder="Caption for a single flyer (optional)" style="margin-top:8px">'
     +         '<div class="row"><button class="btn sm primary" id="imgAdd">Add</button><button class="btn sm" id="imgNow">Cue next</button></div>'
-    +         '<div class="hint">Select several at once to build a photo line-up — each becomes a slide you click through. Big images are auto-shrunk. Made a flyer in Canva? Export PNG/JPG and drop it here.</div>')
+    +         '<div class="row"><button class="btn sm ghost" id="flyLib" style="width:100%;justify-content:center">📚 Flyer library &amp; recall</button></div>'
+    +         '<div class="hint">Select several at once to build a photo line-up — each becomes a slide you click through. Originals are kept crisp (only huge images are shrunk, to 2560px). Save a set in the library to reuse it next week without re-uploading. Made a flyer in Canva? Export PNG/JPG and drop it here.</div>')
     +   '</div>'
     +   '<div class="col mid">'
     +     '<div class="svc-head"><h2>Order of service</h2><button class="btn sm ghost" id="btnClear">Clear all</button></div>'
@@ -1117,16 +1206,17 @@ body.output #app{display:none}
     +     '<div id="onAirStrip" class="onair-strip" style="display:none"></div>'
     +     '<div class="onscreen-bar"><span class="os-k">● ON SCREEN</span><span id="liveLabel" class="os-label">—</span><button class="btn sm ghost" id="btnUndo" title="Put the last slide back on screen (Ctrl+Z)">↩ Undo</button></div>'
     +     '<div class="preview-wrap"><div class="screen live"><div class="stage-scaler" id="livePrev"></div></div></div>'
-    +     '<div class="nav"><button class="btn" id="btnPrev">← Prev</button><button class="btn primary big" id="btnNext" title="Put the Up-next slide on the big screen (Enter / Space)">Take →</button></div>'
-    +     '<div class="preview-wrap"><div class="plabel"><span class="dot next"><b></b> Up next <span id="nextLabel" class="nextq"></span></span></div><div class="screen next"><div class="stage-scaler" id="nextPrev"></div><div id="nextEmpty" class="svc-empty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0">—</div></div></div>'
-    +     '<button class="btn ghost" id="btnHere" style="width:100%;justify-content:center;margin-top:4px">⛶ Present on this screen (fullscreen)</button>'
-    +     '<div class="kbd">Shortcuts: <kbd>Enter</kbd>/<kbd>→</kbd>/<kbd>Space</kbd> take · <kbd>←</kbd> prev · <kbd>B</kbd> blackout · <kbd>L</kbd> standby · <kbd>Ctrl+Z</kbd> undo · <kbd>F</kbd> fullscreen</div>'
+    +     '<button class="btn primary big" id="btnNext" title="Put the previewed (yellow) slide on the big screen — Enter" style="width:100%;justify-content:center;margin:8px 0 10px">Take to screen ⏎</button>'
+    +     '<div class="preview-wrap"><div class="plabel"><span class="dot next"><b></b> Up next — preview <span id="nextLabel" class="nextq"></span></span><span class="prevscrub"><button class="btn sm" id="btnPrev" title="Preview the previous slide (←)" aria-label="Preview the previous slide">‹</button><button class="btn sm" id="btnFwd" title="Preview the next slide (→)" aria-label="Preview the next slide">›</button></span></div><div class="screen next"><div class="stage-scaler" id="nextPrev"></div><div id="nextEmpty" class="svc-empty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0">—</div></div></div>'
+    +     '<button class="btn ghost" id="btnHere" style="width:100%;justify-content:center;margin-top:8px">⛶ Present on this screen (fullscreen)</button>'
+    +     '<div class="kbd">Shortcuts: <kbd>Enter</kbd> take to screen · <kbd>←</kbd>/<kbd>→</kbd> preview slides · <kbd>↑</kbd>/<kbd>↓</kbd> preview cues · <kbd>B</kbd> blackout · <kbd>L</kbd> standby · <kbd>Ctrl+Z</kbd> undo · <kbd>F</kbd> fullscreen</div>'
     +   '</div>'
     + '</div>'
     + '<div id="localStage" class="stage-scaler"></div><button class="btn" id="localExit" style="display:none">✕ Exit</button>'
     + '<div id="themePop" class="themepop" style="display:none"></div>'
     + '<div id="collabPop" class="collabpop" style="display:none"></div>'
     + '<div id="setupPop" class="setuppop" style="display:none"></div>'
+    + '<div id="flyerPop" class="flyerpop" style="display:none"></div>'
     + '<div id="toast"></div>';
 
     $("#logoMark").textContent = logoInitials();
@@ -1138,8 +1228,8 @@ body.output #app{display:none}
     $("#prAdd").onclick=function(){ addCues(prayerCues($("#prIn").value)); $("#prIn").value=""; };
     $("#prNow").onclick=function(){ var c=prayerCues($("#prIn").value); if(c.length){items.push(c[0]);c.slice(1).forEach(function(x){items.push(x);});saveService();renderCues();arm(c[0].id,0);toast("Cued up next — press Take to show it.");} };
 
-    $("#anAdd").onclick=function(){ var c=announceCue($("#anT").value,$("#anB").value); if(c){addCues([c]);$("#anT").value="";$("#anB").value="";} };
-    $("#anNow").onclick=function(){ var c=announceCue($("#anT").value,$("#anB").value); if(c){items.push(c);saveService();renderCues();arm(c.id,0);toast("Cued up next — press Take to show it.");} };
+    $("#anAdd").onclick=function(){ if(buildAnnounce._busy) return; buildAnnounce._busy=true; buildAnnounce(function(c){ buildAnnounce._busy=false; if(c) addCues([c]); }); };
+    $("#anNow").onclick=function(){ if(buildAnnounce._busy) return; buildAnnounce._busy=true; buildAnnounce(function(c){ buildAnnounce._busy=false; if(c){ items.push(c); saveService(); renderCues(); arm(c.id,0); toast("Cued up next — press Take to show it."); } }); };
 
     $("#tiAdd").onclick=function(){ var c=titleCue($("#tiT").value,$("#tiS").value); if(c){addCues([c]);$("#tiT").value="";$("#tiS").value="";} };
     $("#tiNow").onclick=function(){ var c=titleCue($("#tiT").value,$("#tiS").value); if(c){items.push(c);saveService();renderCues();arm(c.id,0);toast("Cued up next — press Take to show it.");} };
@@ -1174,7 +1264,7 @@ body.output #app{display:none}
     function songPhotos(cb){ var fi=$("#songImg"), files=(fi&&fi.files)?Array.prototype.slice.call(fi.files):[];
       if(!files.length){ cb([]); return; }
       var slots=new Array(files.length), done=0;
-      files.forEach(function(f,i){ downscaleImage(f,function(out){ if(out) slots[i]={kind:"image",src:out,fit:"contain",caption:""}; if(++done===files.length) cb(slots.filter(Boolean)); }); });
+      files.forEach(function(f,i){ processImage(f,function(out){ if(out) slots[i]={kind:"image",src:out.src,thumb:out.thumb,name:out.name,fit:"contain",caption:"",w:out.w,h:out.h}; if(++done===files.length) cb(slots.filter(Boolean)); }); });
     }
     function buildSong(cb){
       var title=$("#songTitle").value, body=$("#songIn").value;
@@ -1182,12 +1272,33 @@ body.output #app{display:none}
       var hasPhotos=$("#songImg")&&$("#songImg").files&&$("#songImg").files.length;
       if(!c && !hasPhotos){ toast("Type or pick some lyrics — or add a photo"); cb(null); return; }
       songPhotos(function(photos){
+        if(hasPhotos && photos.length<hasPhotos) toast("Couldn’t read "+(hasPhotos-photos.length)+" of "+hasPhotos+" photo"+(hasPhotos>1?"s":""));
         if(!c && photos.length){ c={id:uid(),type:"song",label:(title||"").trim()||"Hymn photos",sub:"",slides:[]}; }
-        if(!c){ toast("Couldn’t read that photo"); if($("#songImg"))$("#songImg").value=""; cb(null); return; }
+        if(!c){ if(!hasPhotos) toast("Couldn’t read that photo"); if($("#songImg"))$("#songImg").value=""; cb(null); return; }
         c.slides=c.slides.concat(photos);
         c.sub=c.slides.length+" slide"+(c.slides.length>1?"s":"");
         if(body.trim()) rememberSong(title,body);
         $("#songIn").value="";$("#songTitle").value="";$("#songIntro").checked=false;$("#songIntroLabel").style.display="none"; if($("#songImg"))$("#songImg").value="";
+        cb(c);
+      });
+    }
+    function announcePhotos(cb){ var fi=$("#anImg"), files=(fi&&fi.files)?Array.prototype.slice.call(fi.files):[];
+      if(!files.length){ cb([]); return; }
+      var slots=new Array(files.length), done=0;
+      files.forEach(function(f,i){ processImage(f,function(out){ if(out) slots[i]={kind:"image",src:out.src,thumb:out.thumb,name:out.name,fit:"cover",caption:"",w:out.w,h:out.h}; if(++done===files.length) cb(slots.filter(Boolean)); }); });
+    }
+    function buildAnnounce(cb){
+      var t=$("#anT").value, b=$("#anB").value;
+      var hasPhotos=$("#anImg")&&$("#anImg").files&&$("#anImg").files.length;
+      var c=announceCue(t,b);
+      if(!c && !hasPhotos){ toast("Type an announcement — or add a flyer photo"); cb(null); return; }
+      announcePhotos(function(photos){
+        if(hasPhotos && photos.length<hasPhotos) toast("Couldn’t read "+(hasPhotos-photos.length)+" of "+hasPhotos+" photo"+(hasPhotos>1?"s":""));
+        if(!c && photos.length){ c={id:uid(),type:"announce",label:(t||"").trim()||(photos[0].name||"Flyer"),sub:"",slides:[]}; }
+        if(!c){ if(!hasPhotos) toast("Couldn’t read that photo"); if($("#anImg"))$("#anImg").value=""; cb(null); return; }
+        c.slides=c.slides.concat(photos);
+        if(c.slides.length>1) c.sub=c.slides.length+" slides";
+        $("#anT").value=""; $("#anB").value=""; if($("#anImg"))$("#anImg").value="";
         cb(c);
       });
     }
@@ -1197,8 +1308,9 @@ body.output #app{display:none}
     // flyer / image
     $("#imgAdd").onclick=function(){ if(makeImageCue._busy) return; makeImageCue._busy=true; makeImageCue(function(c){ makeImageCue._busy=false; if(c){addCues([c]);resetImg();} }); };
     $("#imgNow").onclick=function(){ if(makeImageCue._busy) return; makeImageCue._busy=true; makeImageCue(function(c){ makeImageCue._busy=false; if(c){items.push(c);saveService();renderCues();arm(c.id,0);resetImg();toast("Cued up next — press Take to show it.");} }); };
+    $("#flyLib").onclick=function(){ var pop=$("#flyerPop"); if(pop.style.display==="none"){ buildFlyerPop(); } else { pop.style.display="none"; } };
 
-    $("#btnNext").onclick=take; $("#btnPrev").onclick=prev;
+    $("#btnNext").onclick=take; $("#btnPrev").onclick=function(){previewStep(-1);}; $("#btnFwd").onclick=function(){previewStep(1);};
     $("#btnBlack").onclick=blackout; $("#btnLogo").onclick=showLogo;
     $("#btnUndo").onclick=undoLive;
     $("#btnGoLive").onclick=openOutput;
@@ -1218,28 +1330,88 @@ body.output #app{display:none}
     applyLogoMark();
 
     // background theme picker (art + photo) + watermark controls, in a popover
-    function setBg(id){ brand.bg=id; store("ss-brand",brand); post({type:"brand",brand:brand}); refreshLive(); }
+    function setBg(id, data){
+      var tgt=buildThemePop._tgt||"all";
+      if(tgt==="song"){ brand.bgSong=id||""; brand.bgSongData=(id&&data)?data:null; }
+      else { brand.bg=id||"midnight"; brand.bgData=(id&&data)?data:null; }
+      store("ss-brand",brand); post({type:"brand",brand:brand}); refreshLive();
+    }
     function buildThemePop(){
-      var pop=$("#themePop"); var cur=(brand.bg||"midnight");
-      function sw(id,type){ var cls="swatch bg-"+id+(type==="photo"?" bg-photo":"")+(id===cur?" sel":"");
-        var style=type==="photo"?(" style=\"background-image:url('"+themeURL(id)+"')\""):"";
-        return '<button class="'+cls+'" data-bg="'+esc(id)+'"'+style+'><span class="swlabel">'+esc(themeName(id))+'</span></button>'; }
+      var pop=$("#themePop");
+      var tgt=buildThemePop._tgt||"all";
+      var cur=(tgt==="song")?(brand.bgSong||""):(brand.bg||"midnight");
+      function sw(id,type,data){ var isCustom=type==="custom"; var cls="swatch bg-"+(isCustom?"custom":id)+((type==="photo"||isCustom)?" bg-photo":"")+(id===cur?" sel":"");
+        var style=(type==="photo")?(" style=\"background-image:url('"+themeURL(id)+"')\""):(isCustom?(" style=\"background-image:url('"+data+"')\""):"");
+        return '<button class="'+cls+'" data-bg="'+esc(id)+'"'+style+'><span class="swlabel">'+esc(isCustom?"":themeName(id))+'</span></button>'; }
       var html='<div class="themehd"><span>Background theme</span><button class="btn sm ghost" id="themeClose">Done</button></div>';
+      html+='<div class="themetgl"><span class="themetgl-l">Apply to</span>'
+        +'<button class="btn sm'+(tgt==="all"?" primary":"")+'" data-tgt="all">All slides</button>'
+        +'<button class="btn sm'+(tgt==="song"?" primary":"")+'" data-tgt="song">Songs &amp; hymns</button></div>';
+      if(tgt==="song"){ html+='<div class="themehint">Songs &amp; hymns get this background; every other slide keeps the main one. '
+        +(brand.bgSong?'<a href="#" id="songBgClear">Follow the main background instead</a>':'Right now they follow the main background.')+'</div>'; }
       html+='<div class="themesec">Hand-crafted</div><div class="themegrid">'+ART_THEMES.map(function(id){return sw(id,"art");}).join("")+'</div>';
       if(PHOTO_THEMES.length){ html+='<div class="themesec">Photos</div><div class="themegrid">'+PHOTO_THEMES.map(function(p){return sw(p[0],"photo");}).join("")+'</div>'; }
+      html+='<div class="themesec">Your uploads <button class="btn sm ghost" id="bgUpload" style="float:right;margin-top:-3px">⤒ Upload</button></div>';
+      html+='<div id="customGrid" class="themegrid"><div class="fp-empty" style="grid-column:1/-1">Loading…</div></div>';
       html+='<div class="themesec" style="border-top:1px solid var(--line);padding-top:10px">Church logo</div>';
       html+='<label class="chk" style="margin:4px 0"><input type="checkbox" id="wmOn"'+(brand.wm!==false?" checked":"")+'> Show my logo on slides</label>';
       html+='<div class="row" id="wmCorners">'+["tr","tl","br","bl"].map(function(c){return '<button class="btn sm'+(brand.wmpos===c?" primary":"")+'" data-corner="'+c+'">'+({tr:"Top-right",tl:"Top-left",br:"Bot-right",bl:"Bot-left"}[c])+'</button>';}).join("")+'</div>';
       html+='<div class="row"><button class="btn sm ghost" id="logoSet">⤒ Set / replace logo</button><button class="btn sm ghost" id="logoClear">Remove</button></div>';
       pop.innerHTML=html;
-      pop.querySelectorAll(".swatch").forEach(function(b){ b.onclick=function(){ setBg(b.getAttribute("data-bg")); buildThemePop(); }; });
+      pop.querySelectorAll(".themetgl [data-tgt]").forEach(function(b){ b.onclick=function(){ buildThemePop._tgt=b.getAttribute("data-tgt"); buildThemePop(); }; });
+      var sc=$("#songBgClear"); if(sc) sc.onclick=function(e){ e.preventDefault(); brand.bgSong=""; brand.bgSongData=null; store("ss-brand",brand); post({type:"brand",brand:brand}); refreshLive(); buildThemePop(); };
+      pop.querySelectorAll(".themegrid .swatch[data-bg]").forEach(function(b){ if(b.closest("#customGrid")) return; b.onclick=function(){ setBg(b.getAttribute("data-bg")); buildThemePop(); }; });
       $("#themeClose").onclick=function(){ pop.style.display="none"; };
       $("#wmOn").onchange=function(){ brand.wm=$("#wmOn").checked; store("ss-brand",brand); post({type:"brand",brand:brand}); refreshLive(); };
       pop.querySelectorAll("[data-corner]").forEach(function(b){ b.onclick=function(){ brand.wmpos=b.getAttribute("data-corner"); store("ss-brand",brand); post({type:"brand",brand:brand}); refreshLive(); buildThemePop(); }; });
       $("#logoSet").onclick=pickLogo;
       $("#logoClear").onclick=function(){ brand.logo=null; store("ss-brand",brand); applyLogoMark(); post({type:"brand",brand:brand}); refreshLive(); buildThemePop(); toast("Logo removed"); };
+      $("#bgUpload").onclick=function(){ var inp=el("input"); inp.type="file"; inp.accept="image/*";
+        inp.onchange=function(){ var f=inp.files&&inp.files[0]; if(!f) return; processImage(f,function(o){ if(!o){ toast("Couldn’t read that image"); return; }
+          saveTheme(o.name||"Background",o.src,o.thumb,function(rec){ if(rec){ setBg(rec.id, rec.src); toast("Background saved & applied"); buildThemePop(); } }); },1920); };
+        inp.click(); };
+      listThemes().then(function(ts){ var g=$("#customGrid"); if(!g) return;
+        if(!ts.length){ g.innerHTML='<div class="fp-empty" style="grid-column:1/-1">No uploads yet — add your own with Upload (great for a hymn background).</div>'; return; }
+        g.innerHTML=ts.map(function(t){ return '<div class="swwrap">'+sw(t.id,"custom",t.thumb||t.src)+'<button class="swdel" data-del="'+esc(t.id)+'" title="Delete this background">×</button></div>'; }).join("");
+        g.querySelectorAll(".swatch[data-bg]").forEach(function(b){ b.onclick=function(){ var id=b.getAttribute("data-bg"),t=null,i; for(i=0;i<ts.length;i++) if(ts[i].id===id) t=ts[i]; setBg(id, t?t.src:null); buildThemePop(); }; });
+        g.querySelectorAll(".swdel[data-del]").forEach(function(b){ b.onclick=function(ev){ ev.stopPropagation(); var id=b.getAttribute("data-del"); if(confirm("Delete this background?")){ idbDel("themes",id).then(function(){ if(brand.bg===id){brand.bg="midnight";brand.bgData=null;} if(brand.bgSong===id){brand.bgSong="";brand.bgSongData=null;} store("ss-brand",brand); post({type:"brand",brand:brand}); refreshLive(); buildThemePop(); }); } }; });
+      }).catch(function(){ var g=$("#customGrid"); if(g) g.innerHTML='<div class="fp-empty" style="grid-column:1/-1">Custom backgrounds need the installed app or the web link.</div>'; });
     }
     // Setup popover — everything you set BEFORE the service (version, background, logo, save/open, install)
+    function buildFlyerPop(){
+      var pop=$("#flyerPop");
+      var cur=collectServiceFlyers();
+      var html='<div class="fp-head"><b>Flyer library &amp; recall</b><button class="btn sm ghost" id="fpClose">Close</button></div>';
+      html+='<div class="fp-sec">Save this service’s flyers as a reusable set</div>';
+      html+='<div class="row"><input class="txt" id="fpName" placeholder="Set name — e.g. Sunday service"><button class="btn sm primary" id="fpSave">Save set</button></div>';
+      html+='<div class="fp-hint">'+(cur.length?(cur.length+" flyer"+(cur.length>1?"s":"")+" in this service"):"No flyers in this service yet — upload some above first")+'. Saving with an existing name updates that set.</div>';
+      html+='<div class="fp-sec">Saved sets <button class="btn sm ghost" id="fpImport" style="float:right;margin-top:-3px">⤒ Import</button></div>';
+      html+='<div id="fpSets" class="fp-sets">Loading…</div>';
+      html+='<div class="fp-sec">Recall — tap any flyer to cue it (yellow), then press Take to show it</div>';
+      html+='<div id="fpRecall" class="fp-recall">Loading…</div>';
+      pop.innerHTML=html; pop.style.display="block";
+      $("#fpClose").onclick=function(){ pop.style.display="none"; };
+      $("#fpSave").onclick=function(){ if(saveFlyerSet._busy) return; var fl=collectServiceFlyers(); if(!fl.length){ toast("Add some flyers to the service first"); return; } saveFlyerSet._busy=true; saveFlyerSet($("#fpName").value,fl,function(rec,upd){ saveFlyerSet._busy=false; if(rec){ toast(upd?("Updated “"+rec.name+"”"):("Saved “"+rec.name+"”")); buildFlyerPop(); } }); };
+      $("#fpImport").onclick=function(){ importFlyerSet(function(){ buildFlyerPop(); }); };
+      listFlyerSets().then(function(sets){
+        var sv=$("#fpSets"), rc=$("#fpRecall"); if(!sv) return;
+        if(!sets.length){ sv.innerHTML='<div class="fp-empty">No saved sets yet.</div>'; if(rc) rc.innerHTML='<div class="fp-empty">Save a set and its flyers appear here to show on demand.</div>'; return; }
+        sv.innerHTML=sets.map(function(s){ return '<div class="fp-set"><span class="fp-setn">'+esc(s.name)+' <span class="sub">'+s.flyers.length+' flyer'+(s.flyers.length>1?'s':'')+'</span></span>'
+          +'<span class="fp-setc"><button class="btn sm primary" data-act="load" data-id="'+esc(s.id)+'">Add to service</button>'
+          +'<button class="btn sm ghost" data-act="export" data-id="'+esc(s.id)+'" title="Export to a file">⤓</button>'
+          +'<button class="btn sm ghost" data-act="del" data-id="'+esc(s.id)+'" title="Delete this set">🗑</button></span></div>'; }).join("");
+        if(rc) rc.innerHTML=sets.map(function(s){ return '<div class="fp-rg"><div class="fp-rgh">'+esc(s.name)+'</div><div class="fp-rgrid">'
+          +s.flyers.map(function(f,i){ return '<button class="fp-flyer" data-set="'+esc(s.id)+'" data-i="'+i+'" title="'+esc(f.name||"Flyer")+'"><img src="'+esc(f.thumb||f.src)+'" alt=""><span>'+esc(f.name||("Flyer "+(i+1)))+'</span></button>'; }).join("")
+          +'</div></div>'; }).join("");
+        function findSet(id){ for(var i=0;i<sets.length;i++) if(sets[i].id===id) return sets[i]; return null; }
+        sv.querySelectorAll("button[data-act]").forEach(function(b){ b.onclick=function(){ var set=findSet(b.getAttribute("data-id")), act=b.getAttribute("data-act"); if(!set) return;
+          if(act==="load"){ var cue=flyersToCue(set.flyers,set.name); items.push(cue); saveService(); renderCues(); arm(cue.id,0); pop.style.display="none"; toast("Added “"+set.name+"” — cued up next."); }
+          else if(act==="export"){ exportFlyerSet(set); }
+          else if(act==="del"){ if(confirm("Delete the set “"+set.name+"”? Flyers already placed in a service stay.")){ idbDel("flyersets",set.id).then(function(){ toast("Deleted “"+set.name+"”"); buildFlyerPop(); }); } } }; });
+        if(rc) rc.querySelectorAll(".fp-flyer").forEach(function(b){ b.onclick=function(){ var set=findSet(b.getAttribute("data-set")), i=parseInt(b.getAttribute("data-i"),10); if(!set||!set.flyers[i]) return;
+          var fl=set.flyers[i], cue=flyersToCue([fl], fl.name||"Flyer"); items.push(cue); saveService(); renderCues(); arm(cue.id,0); pop.style.display="none"; toast("Cued “"+(fl.name||"flyer")+"” — press Take to show it."); }; });
+      }).catch(function(){ var sv=$("#fpSets"); if(sv) sv.innerHTML='<div class="fp-empty">The flyer library needs the installed app or the web link — storage isn’t available here.</div>'; var rc=$("#fpRecall"); if(rc) rc.innerHTML=""; });
+    }
     function buildSetupPop(){
       var pop=$("#setupPop");
       var html='<div class="themehd"><span>Service setup</span><button class="btn sm ghost" id="setupClose">Done</button></div>';
@@ -1275,10 +1447,13 @@ body.output #app{display:none}
       buildUI._globals = true;
       // keyboard
       document.addEventListener("keydown",function(e){
-        if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+        var _ae=document.activeElement, _tg=e.target; if(/^(INPUT|TEXTAREA|SELECT)$/.test((_ae&&_ae.tagName)||"") || (_tg&&_tg.closest&&_tg.closest("input,textarea,select"))) return;
         if((e.ctrlKey||e.metaKey)&&(e.key==="z"||e.key==="Z")){ e.preventDefault(); undoLive(); return; }
-        if(e.key==="ArrowRight"||e.key===" "||e.key==="Enter"){e.preventDefault();take();}
-        else if(e.key==="ArrowLeft"){e.preventDefault();prev();}
+        if(e.key==="Enter"){e.preventDefault();take();}
+        else if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();previewStep(1);}
+        else if(e.key==="ArrowLeft"){e.preventDefault();previewStep(-1);}
+        else if(e.key==="ArrowDown"){e.preventDefault();previewCue(1);}
+        else if(e.key==="ArrowUp"){e.preventDefault();previewCue(-1);}
         else if(e.key==="b"||e.key==="B"){blackout();}
         else if(e.key==="l"||e.key==="L"){showLogo();}
         else if(e.key==="f"||e.key==="F"){presentHere();}
@@ -1431,24 +1606,109 @@ body.output #app{display:none}
 
   // ----- flyer / image (downscaled to <=1920x1080 to keep file small; supports a multi-photo line-up) -----
   function resetImg(){ var i=$("#imgIn"); if(i)i.value=""; var c=$("#imgCap"); if(c)c.value=""; }
-  function downscaleImage(file, cb){   // -> data-URL (jpeg, <=1920x1080) or null
+  // Encode an <img> to a data-URL at w×h. PNG stays PNG (sharp text / transparency); else WebP ~0.92 (JPEG fallback).
+  function encodeImg(img, w, h, png){
+    var cv=el("canvas"); cv.width=w; cv.height=h;
+    try{ cv.getContext("2d").drawImage(img,0,0,w,h);
+      if(png) return cv.toDataURL("image/png");
+      var webp=cv.toDataURL("image/webp",0.92);
+      if(webp && webp.indexOf("data:image/webp")===0) return webp;
+      return cv.toDataURL("image/jpeg",0.92);
+    }catch(e){ return img.src; }
+  }
+  // Read an image file -> {src (display master), thumb (~240px), name, w, h}. Keeps originals that are already a sane
+  // size (no recompression); only genuinely huge uploads scale to 2560px. Much crisper than the old 1920 / JPEG-0.82.
+  function processImage(file, cb, maxSide){
     var r=new FileReader();
-    r.onload=function(){
-      var img=new Image();
-      img.onload=function(){
-        var sc=Math.min(1,1920/img.width,1080/img.height);
-        var w=Math.max(1,Math.round(img.width*sc)), h=Math.max(1,Math.round(img.height*sc));
-        var cv=el("canvas"); cv.width=w; cv.height=h; var out;
-        try{ cv.getContext("2d").drawImage(img,0,0,w,h); out=cv.toDataURL("image/jpeg",0.82); }catch(e){ out=r.result; }
-        if(r.result && r.result.length < out.length) out=r.result; // keep whichever is smaller
-        cb(out);
-      };
-      img.onerror=function(){ cb(null); };
-      img.src=r.result;
-    };
     r.onerror=function(){ cb(null); };
+    r.onload=function(){
+      var dataURL=r.result;
+      var img=new Image();
+      img.onerror=function(){ cb(null); };
+      img.onload=function(){
+        var W=img.width||1, H=img.height||1, longest=Math.max(W,H);
+        var isPng=/^data:image\/png/i.test(dataURL);
+        var MAXM=maxSide||2560, src;
+        if(longest<=MAXM){ src=dataURL; }                                   // preserve the original bytes untouched
+        else { var s=MAXM/longest; src=encodeImg(img,Math.round(W*s),Math.round(H*s),isPng);
+               if(dataURL.length<src.length) src=dataURL; }                 // never grow the file
+        var ts=Math.min(1,240/longest), tw=Math.max(1,Math.round(W*ts)), th=Math.max(1,Math.round(H*ts));
+        var thumb=encodeImg(img,tw,th,false);
+        var name=(file.name||"").replace(/\.[a-z0-9]+$/i,"").slice(0,60);
+        cb({src:src, thumb:thumb, name:name, w:W, h:H});
+      };
+      img.src=dataURL;
+    };
     r.readAsDataURL(file);
   }
+  // back-compat shim: callers that only want the display master
+  function downscaleImage(file, cb){ processImage(file,function(o){ cb(o?o.src:null); }); }
+
+  // ---------- IndexedDB-backed media store (flyer sets + custom themes) — far more room than localStorage ----------
+  var _DB=null, _DBfail=false;
+  function ssDB(){ return new Promise(function(res,rej){
+    if(_DB) return res(_DB);
+    if(_DBfail || !window.indexedDB) return rej(new Error("no-idb"));
+    var rq; try{ rq=indexedDB.open("scripture-stage",1); }catch(e){ _DBfail=true; return rej(e); }
+    rq.onupgradeneeded=function(e){ var d=e.target.result;
+      if(!d.objectStoreNames.contains("flyersets")) d.createObjectStore("flyersets",{keyPath:"id"});
+      if(!d.objectStoreNames.contains("themes")) d.createObjectStore("themes",{keyPath:"id"}); };
+    rq.onsuccess=function(){ _DB=rq.result; res(_DB); };
+    rq.onerror=function(){ _DBfail=true; rej(rq.error||new Error("idb-open")); };
+  }); }
+  function idbAll(store){ return ssDB().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction(store,"readonly"), rq=t.objectStore(store).getAll(); rq.onsuccess=function(){res(rq.result||[]);}; rq.onerror=function(){rej(rq.error);}; }); }); }
+  function idbPut(store,val){ return ssDB().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction(store,"readwrite"); t.objectStore(store).put(val); t.oncomplete=function(){res(val);}; t.onerror=function(){rej(t.error);}; t.onabort=function(){rej(t.error||new Error("abort"));}; }); }); }
+  function idbDel(store,id){ return ssDB().then(function(d){ return new Promise(function(res,rej){ var t=d.transaction(store,"readwrite"); t.objectStore(store).delete(id); t.oncomplete=function(){res();}; t.onerror=function(){rej(t.error);}; }); }); }
+
+  // ---------- Flyer sets ----------
+  function collectServiceFlyers(){ var out=[]; items.forEach(function(it){ if(it.type==="image"){ (it.slides||[]).forEach(function(sl){ if(sl.kind==="image") out.push({src:sl.src,thumb:sl.thumb||sl.src,name:sl.name||sl.caption||"Flyer",fit:sl.fit||"cover",w:sl.w||0,h:sl.h||0}); }); } }); return out; }
+  function flyersToCue(flyers, label){ var slides=flyers.map(function(f){ return {kind:"image",src:f.src,thumb:f.thumb||f.src,name:f.name||"Flyer",fit:f.fit||"cover",caption:"",w:f.w||0,h:f.h||0}; });
+    return {id:uid(),type:"image",label:(label||"Flyers"),sub:slides.length>1?(slides.length+" slides"):"1 photo",slides:slides}; }
+  function listFlyerSets(){ return idbAll("flyersets").then(function(a){ a.sort(function(x,y){ return (y.at||0)-(x.at||0); }); return a; }); }
+  function saveFlyerSet(name, flyers, cb){ name=(name||"").trim()||"Flyer set";
+    listFlyerSets().then(function(sets){ var ex=null,i; for(i=0;i<sets.length;i++){ if((sets[i].name||"").toLowerCase()===name.toLowerCase()){ ex=sets[i]; break; } }
+      var rec={id:ex?ex.id:uid(), name:name, at:Date.now(), flyers:flyers};
+      idbPut("flyersets",rec).then(function(){ cb&&cb(rec,!!ex); }).catch(function(){ toast("Couldn’t save on this device — use the installed app or the web link to keep sets."); cb&&cb(null); });
+    }).catch(function(){ toast("Flyer library needs the installed app or the web link (storage unavailable here)."); cb&&cb(null); });
+  }
+  function exportFlyerSet(set){
+    try{ var data=JSON.stringify({type:"scripture-stage-flyerset",name:set.name,flyers:set.flyers});
+      var blob=new Blob([data],{type:"application/json"}), url=URL.createObjectURL(blob), a=document.createElement("a");
+      a.href=url; a.download=((set.name||"flyer-set").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")||"flyer-set")+".flyerset.json";
+      document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },500);
+      toast("Exported “"+set.name+"”");
+    }catch(e){ toast("Couldn’t export that set"); }
+  }
+  function importFlyerSet(done){
+    var inp=document.createElement("input"); inp.type="file"; inp.accept=".json,application/json";
+    inp.onchange=function(){ var f=inp.files&&inp.files[0]; if(!f) return;
+      var r=new FileReader(); r.onload=function(){ try{ var o=JSON.parse(r.result);
+        var flyers=(o&&o.flyers)||(Array.isArray(o)?o:null);
+        if(!flyers||!flyers.length){ toast("That file has no flyers"); return; }
+        var clean=flyers.filter(function(x){return x&&x.src;}).map(function(x){ return {src:x.src,thumb:x.thumb||x.src,name:x.name||"Flyer",fit:x.fit||"cover",w:x.w||0,h:x.h||0}; });
+        if(!clean.length){ toast("That file has no usable flyers"); return; }
+        // Import must NEVER overwrite an existing set — give it a unique name on any collision.
+        var base=((o&&o.name)||f.name.replace(/\.[^.]+$/,"")||"Imported set").trim()||"Imported set";
+        listFlyerSets().then(function(sets){
+          var taken={}; sets.forEach(function(s){ taken[(s.name||"").toLowerCase()]=true; });
+          var nm=base, k=2; if(taken[nm.toLowerCase()]){ nm=base+" (imported)"; while(taken[nm.toLowerCase()]){ nm=base+" (imported "+(k++)+")"; } }
+          saveFlyerSet(nm,clean,function(rec){ if(rec){ toast("Imported “"+rec.name+"”"); done&&done(); } });
+        }).catch(function(){ saveFlyerSet(base,clean,function(rec){ if(rec){ toast("Imported “"+rec.name+"”"); done&&done(); } }); });
+      }catch(e){ toast("Couldn’t read that set file"); } };
+      r.readAsText(f);
+    };
+    inp.click();
+  }
+
+  // ---------- Custom backgrounds (themes) ----------
+  function listThemes(){ return idbAll("themes").then(function(a){ a.sort(function(x,y){ return (y.at||0)-(x.at||0); }); return a; }); }
+  function saveTheme(name, src, thumb, cb){ name=(name||"Background").trim()||"Background";
+    // Each upload is its OWN record (unique id) — never upsert by the auto-derived filename,
+    // or two camera pics both named "image.jpg" would silently collapse into one (data loss).
+    var rec={id:"custom:"+uid(), name:name, src:src, thumb:thumb||src, at:Date.now()};
+    idbPut("themes",rec).then(function(){ cb&&cb(rec); }).catch(function(){ toast("Couldn’t save that background — use the installed app or the web link."); cb&&cb(null); });
+  }
+
   // church logo -> small PNG data-URL (keeps transparency) for the corner watermark
   function downscaleLogo(file, cb){
     var r=new FileReader();
@@ -1466,14 +1726,15 @@ body.output #app{display:none}
     var cap=($("#imgCap").value||"").trim();
     var slots=new Array(files.length), done=0;
     files.forEach(function(f,idx){
-      downscaleImage(f,function(out){
-        if(out) slots[idx]={kind:"image",src:out,fit:fit,caption:(files.length===1?cap:"")};
+      processImage(f,function(out){
+        if(out) slots[idx]={kind:"image",src:out.src,thumb:out.thumb,name:out.name,fit:fit,caption:(files.length===1?cap:""),w:out.w,h:out.h};
         if(++done===files.length){
           var slides=slots.filter(Boolean);
           if(!slides.length){ toast("Couldn’t read "+(files.length>1?"those images":"that image")); cb(null); return; }
-          var first=(files[0].name||"Photos").replace(/\.[a-z0-9]+$/i,"").slice(0,40)||"Photos";
-          var label=files.length>1 ? (files.length+" photos") : first;
-          var sub=files.length>1 ? (slides.length+" slides") : ((fit==="cover"?"fill":"fit")+(cap?" · caption":""));
+          if(slides.length<files.length) toast("Couldn’t read "+(files.length-slides.length)+" of "+files.length+" photo"+(files.length>1?"s":""));
+          var first=(slides[0]&&slides[0].name)||(files[0].name||"Photos").replace(/\.[a-z0-9]+$/i,"").slice(0,40)||"Photos";
+          var label=slides.length>1 ? (slides.length+" photos") : first;
+          var sub=slides.length>1 ? (slides.length+" slides") : ((fit==="cover"?"fill":"fit")+(cap?" · caption":""));
           cb({id:uid(),type:"image",label:label,sub:sub,slides:slides});
         }
       });
@@ -1691,7 +1952,7 @@ body.output #app{display:none}
     if(!d) return;
     cbApplying=true;
     items = d.items || [];
-    if(d.brand){ brand = normalizeBrand(d.brand); store("ss-brand", brand); }
+    if(d.brand){ brand = normalizeBrand(d.brand); store("ss-brand", brand); post({type:"brand",brand:brand}); }
     store("ss-service", items);
     // a teammate's edit may have removed/shortened the cue we point at — keep live/undo/armed valid
     var _undoOk=(!undoState||undoState.itemId==null), _armOk=(!armed);
@@ -1768,7 +2029,7 @@ body.output #app{display:none}
     if(!cbRoom || cbApplying || !cbRoomRef) return;
     clearTimeout(cbPushT);
     cbPushT=setTimeout(function(){
-      try{ cbRoomRef.child("doc").set({ items: items, brand: brand, by: cbUid, at: firebase.database.ServerValue.TIMESTAMP }); }catch(e){}
+      try{ var _p=cbRoomRef.child("doc").set({ items: items, brand: brand, by: cbUid, at: firebase.database.ServerValue.TIMESTAMP }); if(_p&&_p["catch"]) _p["catch"](function(){ toast("Couldn’t sync to your team — check the connection, then make an edit to retry."); }); }catch(e){}
     }, 350);
   }
   var _lastLiveSig="";
@@ -1837,6 +2098,7 @@ body.output #app{display:none}
   document.addEventListener("mousedown", function(e){ var pop=$("#collabPop"); if(!pop||pop.style.display==="none") return; if(e.target.closest&&(e.target.closest("#collabPop")||e.target.closest("#btnCollab"))) return; pop.style.display="none"; });
   // dismiss the setup popover when clicking outside it
   document.addEventListener("mousedown", function(e){ var pop=$("#setupPop"); if(!pop||pop.style.display==="none") return; if(e.target.closest&&(e.target.closest("#setupPop")||e.target.closest("#btnSetup"))) return; pop.style.display="none"; });
+  document.addEventListener("mousedown", function(e){ var pop=$("#flyerPop"); if(!pop||pop.style.display==="none") return; if(e.target.closest&&(e.target.closest("#flyerPop")||e.target.closest("#flyLib"))) return; pop.style.display="none"; });
 })();
 </script>
 <script>
