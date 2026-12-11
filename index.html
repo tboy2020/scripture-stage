@@ -1216,6 +1216,20 @@ body.output #app{display:none}
   function showLogo(){ captureUndo(); mode="logo"; refreshLive(); }
 
   // ----- build slides from inputs -----
+  // One presentation slide per verse (no mid-verse splitting) — keeps refs clean
+  // across KJV and every on-demand version; long verses auto-fit via fitText.
+  function scriptureSlides(p, trans){
+    if(!p || !p.ok) return [];
+    // skip verses omitted in the chosen version (e.g. Acts 8:37, Romans 16:24 are empty in ASV/BSB/BBE)
+    // so they never project as a blank slide (gold ref + verse number, no text).
+    return (p.verses||[]).filter(function(v){ return String(v.text||"").trim()!==""; }).map(function(v){
+      return {kind:"scripture",
+              ref:SS.refLabel(p.book, p.chapter, v.v, v.v),
+              text:v.text,
+              verses:[{v:v.v, text:v.text}],
+              trans:trans};
+    });
+  }
   function buildScripture(block){
     var list = SS.parseReferenceList(block);
     var cues=[], unparsed=[];
@@ -1223,9 +1237,8 @@ body.output #app{display:none}
       if(!entry.ref){ unparsed.push(entry.raw); return; }
       var p = SS.getPassage(curBible(), entry.ref);
       if(!p.ok){ unparsed.push(entry.raw+" ("+p.error+")"); return; }
-      var slides = SS.chunkPassage(p, {maxWords:28}).map(function(s){
-        return {kind:"scripture", ref:s.ref, text:s.text, verses:s.verses, trans:brand.trans};
-      });
+      var slides = scriptureSlides(p, brand.trans);
+      if(!slides.length){ unparsed.push(entry.raw+" (no text in "+brand.trans+")"); return; }   // ref resolved to only omitted verse(s)
       cues.push({ id:uid(), type:"scripture", label:p.label, sub:slides.length+" slide"+(slides.length>1?"s":"")+" · "+(brand.trans), slides:slides });
     });
     return {cues:cues, unparsed:unparsed};
@@ -1878,20 +1891,22 @@ body.output #app{display:none}
       if(!e.ref){ if(acc) acc.unparsed.push(e.raw); return; }                         // bad syntax — report it, but it never produced a scripture
       var p=SS.getPassage(bible, e.ref);
       if(!p.ok){ if(acc){ acc.unparsed.push((e.raw||e.ref)+" ("+p.error+")"); acc.missed=(acc.missed||0)+1; } return; }   // parseable, but not in THIS version
-      var txt=(p.verses&&p.verses.length)? p.verses.map(function(v){return v.text;}).join(" ") : "";
-      if(txt.length>400) txt=txt.slice(0,400).replace(/\s+\S*$/,"")+"…";   // generous backstop; the footer auto-fit shows the full verse
       var full=p.label||e.raw||"";
+      // skip verses omitted in this version (e.g. Acts 8:37 in ASV/BSB/BBE) so they never become a blank slide/footer
+      var vs=(p.verses||[]).filter(function(v){ return String(v.text||"").trim()!==""; });
+      if(!vs.length){ if(acc){ acc.unparsed.push(full+" (no text in "+brand.trans+")"); acc.missed=(acc.missed||0)+1; } return; }   // ref is only omitted verse(s) in THIS version
+      var fullText=vs.map(function(v){return v.text;}).join(" ");
+      var txt=fullText.length>400 ? fullText.slice(0,400).replace(/\s+\S*$/,"")+"…" : fullText;   // footer backstop; the footer auto-fit shows the full verse
       scrs.push({ref:abbrevRef(full), full:full, text:txt, trans:brand.trans});   // footer: short badge + kept full ref for re-translation
       // the scripture full-screen on its own — DEFAULT (A): one slide per verse (big & readable, no mid-verse
       // splits or duplicate refs); then (B) when the passage spans 2+ verses, the WHOLE passage on one
       // auto-fitting slide, placed AFTER the per-verse set as an alternative the operator can take instead.
-      var vs=p.verses||[];
       vs.forEach(function(v){
         fulls.push({kind:"scripture", ref:p.book+" "+p.chapter+":"+v.v, text:v.text,
                     verses:[{v:v.v, text:v.text}], trans:brand.trans, pIdx:pIdx, fromPrayer:true});
       });
       if(vs.length>1){
-        fulls.push({kind:"scripture", ref:(p.label||full), text:vs.map(function(x){return x.text;}).join(" "),
+        fulls.push({kind:"scripture", ref:(p.label||full), text:fullText,
                     verses:vs.slice(), trans:brand.trans, pIdx:pIdx, fromPrayer:true, whole:true});
       }
     });
@@ -2233,7 +2248,9 @@ body.output #app{display:none}
       if(it.type!=="scripture") return;
       var ref=SS.parseReference(it.label); if(!ref) return;
       var p=SS.getPassage(B, ref); if(!p.ok) return;
-      it.slides=SS.chunkPassage(p,{maxWords:28}).map(function(s){return {kind:"scripture",ref:s.ref,text:s.text,verses:s.verses,trans:brand.trans};});
+      var ns=scriptureSlides(p, brand.trans);
+      if(!ns.length) return;   // every verse omitted in this version — keep the existing slides rather than blank the cue
+      it.slides=ns;
       it.sub=it.slides.length+" slide"+(it.slides.length>1?"s":"")+" · "+brand.trans;
       // the new translation may re-chunk to fewer slides; keep the live pointer valid so we don't drop to the logo mid-reading
       if(it.id===live.itemId && live.slideIdx > it.slides.length-1) live.slideIdx = Math.max(0, it.slides.length-1);
@@ -2373,8 +2390,9 @@ body.output #app{display:none}
     var out=[];
     out.push({id:uid(),type:"title",label:"FAR ABOVE",sub:"Welcome",slides:[{kind:"title",title:"FAR ABOVE",subtitle:"Welcome to Winners Chapel"}]});
     function scr(ref){ var p=SS.getPassage(window.BIBLE, SS.parseReference(ref)); if(!p.ok) return;
-      var slides=SS.chunkPassage(p,{maxWords:28}).map(function(s){return {kind:"scripture",ref:s.ref,text:s.text,verses:s.verses,trans:"KJV"};});
-      out.push({id:uid(),type:"scripture",label:p.label,sub:slides.length+" slides · KJV",slides:slides}); }
+      var slides=scriptureSlides(p, "KJV");
+      if(!slides.length) return;
+      out.push({id:uid(),type:"scripture",label:p.label,sub:slides.length+" slide"+(slides.length>1?"s":"")+" · KJV",slides:slides}); }
     scr("Psalm 23");
     scr("Ephesians 1:20-21");
     out.push({id:uid(),type:"prayer",label:"Father, lift us far above…",sub:"",slides:[{kind:"prayer",kicker:"Prayer Point",text:"Father, by the resurrection power of Jesus, seat me far above every limitation and every power this year."}]});
