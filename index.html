@@ -336,6 +336,45 @@ input[type=file].txt{padding:7px;font-size:12px}
 .stage.bg-photo::before{display:none}
 .stage.bg-photo::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.18) 40%,rgba(0,0,0,.56));pointer-events:none}
 
+/* ---------- AMBIENT "STILL MOVEMENT" (research-backed: felt, not watched) ----------
+   Layers rendered UNDER the scrim + text (z:0): a slow Ken-Burns photo, soft drifting light motes,
+   a breathing vignette, a fine static grain. Pure CSS transform/opacity — GPU-cheap, offline, no video.
+   Speed/energy per service via .mot-off / .mot-subtle / .mot-gentle (brand.motion); .mot-calm (scripture &
+   prayer) is quieter & slower; everything freezes under prefers-reduced-motion. All motion stays off-centre
+   and low-contrast, and the scrim/vignette keep the words legible on every frame. */
+.stage.amb-on::before{display:none}            /* the .amb layers replace the old single-glow drift */
+.amb{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.amb>div{position:absolute;inset:0}
+.stage{--m:1}
+.stage.mot-gentle{--m:.62}
+.amb-photo{background-size:cover;background-position:center;background-repeat:no-repeat;transform:scale(1.06);
+  animation:kenburns calc(36s * var(--m)) ease-in-out infinite alternate;will-change:transform}
+.amb-dark{background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.18) 40%,rgba(0,0,0,.56))}
+.amb-bokeh{inset:-6%;filter:blur(2px);opacity:.5;background-repeat:no-repeat;background-image:
+    radial-gradient(44px 44px at 16% 84%, rgba(255,236,190,.5), transparent 70%),
+    radial-gradient(30px 30px at 30% 58%, rgba(255,224,160,.4), transparent 70%),
+    radial-gradient(62px 62px at 74% 26%, rgba(255,240,200,.4), transparent 70%),
+    radial-gradient(34px 34px at 88% 66%, rgba(255,228,170,.45), transparent 70%),
+    radial-gradient(24px 24px at 58% 18%, rgba(255,245,210,.33), transparent 70%),
+    radial-gradient(40px 40px at 6% 42%, rgba(255,232,180,.35), transparent 70%);
+  animation:bokehdrift calc(44s * var(--m)) ease-in-out infinite alternate}
+.amb-grain{opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.amb-vign{background:radial-gradient(132% 116% at 50% 45%, transparent 55%, rgba(0,0,0,.6) 100%);opacity:.8;
+  animation:vbreathe calc(15s * var(--m)) ease-in-out infinite alternate}
+.stage.mot-calm .amb-bokeh{opacity:.3;animation-duration:calc(60s * var(--m))}
+.stage.mot-calm .amb-vign{opacity:.86;background:radial-gradient(132% 116% at 50% 45%, transparent 48%, rgba(0,0,0,.66) 100%)}
+.stage.mot-off .amb-photo,.stage.mot-off .amb-bokeh,.stage.mot-off .amb-vign{animation-play-state:paused}
+.stage.mot-off::before{animation:none}                 /* Off also quiets the gold-glow drift on non-ambient slides */
+.stage.mot-off .bk-flip{animation:none;opacity:0}      /* …and rests the prayer open-book (static, no riffle) */
+@keyframes kenburns{from{transform:scale(1.06) translate(-1%,.6%)}to{transform:scale(1.16) translate(1.4%,-1.4%)}}
+@keyframes bokehdrift{0%{transform:translate3d(-1.2%,2.2%,0) scale(1.02);opacity:.4}100%{transform:translate3d(1.2%,-3%,0) scale(1.06);opacity:.58}}
+@keyframes vbreathe{0%{opacity:.72}100%{opacity:.9}}
+.motrow .btn.sel{border-color:var(--gold-soft);color:var(--gold);background:rgba(232,198,106,.12)}
+@media (prefers-reduced-motion:reduce){
+  .amb-photo,.amb-bokeh,.amb-vign{animation:none !important}
+  .stage::before{animation:none !important}
+}
+
 /* ---------- OUTPUT WINDOW ---------- */
 body.output{background:#000;overflow:hidden}
 body.output #app{display:none}
@@ -711,6 +750,7 @@ body.output #app{display:none}
     if(!b.bg) b.bg = b.look || "midnight";              // migrate legacy 'look' -> background theme 'bg'
     if(typeof b.wm === "undefined") b.wm = true;        // show the church-logo watermark when a logo is set
     if(!b.wmpos) b.wmpos = "tr";                        // watermark corner: tr / tl / br / bl
+    if(!b.motion) b.motion = "subtle";                  // ambient background motion: off / subtle / gentle
     return b;
   }
   var brand = normalizeBrand(load("ss-brand", {theme:"Far Above"}));
@@ -759,7 +799,7 @@ body.output #app{display:none}
     b = b||brand;
     if(!s || s.kind==="blank") return "";
     if(s.kind==="logo"){
-      return '<div class="safe">'
+      return '<div class="scrim"></div><div class="safe">'
         +'<div class="sl-logomark">'+esc(logoInitials())+'</div>'
         +'<div class="sl-logoname">'+esc(b.name)+'</div>'
         +(b.theme?'<div class="sl-logosub">'+esc(b.theme)+'</div>':'')
@@ -833,6 +873,23 @@ body.output #app{display:none}
     return "";
   }
 
+  // slide kinds that get the ambient "still movement" behind the words (never a flyer image, a lower-third
+  // on solid black, or a blackout)
+  var AMBIENT_KINDS = {scripture:1,prayer:1,announce:1,title:1,song:1,songintro:1,logo:1};
+  // ambient background layers, rendered UNDER the scrim + text: a slow Ken-Burns photo, soft drifting light
+  // motes, a breathing vignette, and a fine static grain. Pure CSS transform/opacity (see styles.css .amb*) —
+  // no video and no per-frame JS, so it stays offline-light on the projector laptop and freezes under
+  // prefers-reduced-motion / Motion: Off.
+  function ambLayers(th, photoish){
+    var h = '<div class="amb" aria-hidden="true">';
+    if(photoish){
+      var url = (th.type==="custom") ? th.data : themeURL(th.id);
+      h += '<div class="amb-photo" style="background-image:url(\''+esc(url)+'\')"></div><div class="amb-dark"></div>';
+    }
+    h += '<div class="amb-bokeh"></div><div class="amb-grain"></div><div class="amb-vign"></div></div>';
+    return h;
+  }
+
   // ensure a scaler has a .stage; render slide into it, fit text, scale to box
   function renderInto(scaler, slide, b, caption){
     if(!scaler) return;
@@ -844,9 +901,37 @@ body.output #app{display:none}
     var th = resolveTheme(useSong ? b.bgSong : (b.bg||brand.bg), useSong ? b.bgSongData : b.bgData);
     var blankSlide = (!slide || slide.kind==="blank");   // blackout must be truly black — no photo bg or overlay
     var photoish = (th.type==="photo"||th.type==="custom");
-    stage.className = "stage "+slideClass(slide)+" bg-"+(th.type==="custom"?"custom":th.id)+((photoish&&!blankSlide)?" bg-photo":"");
-    stage.style.backgroundImage = (photoish&&!blankSlide) ? ("url('"+(th.type==="custom"?th.data:themeURL(th.id))+"')") : "";
-    stage.innerHTML = slideInner(slide, b);
+    var kind = slideClass(slide);
+    var amb = !blankSlide && !!AMBIENT_KINDS[kind];       // does this slide get ambient motion?
+    var mot = b.motion || brand.motion || "subtle";       // off | subtle | gentle (per-service, set in Setup)
+    var calm = (kind==="scripture" || kind==="prayer");   // quieter, slower motion behind scripture & prayer
+    // Motion class rides on EVERY stage so "Off" quiets non-ambient slides too (the gold-glow drift);
+    // amb-on + mot-calm only when this slide actually carries the ambient layers.
+    stage.className = "stage "+kind+" bg-"+(th.type==="custom"?"custom":th.id)
+      + ((photoish&&!blankSlide&&!amb)?" bg-photo":"")
+      + " mot-"+mot
+      + (amb ? (" amb-on"+(calm?" mot-calm":"")) : "");
+    stage.style.backgroundImage = (photoish&&!blankSlide&&!amb) ? ("url('"+(th.type==="custom"?th.data:themeURL(th.id))+"')") : "";
+    // PERSISTENT ambient layer — the .amb subtree (Ken-Burns photo, bokeh, vignette) is kept across renders
+    // and rebuilt ONLY when the theme/photo changes, so its CSS motion keeps running instead of snapping
+    // back to frame 0 on every slide change or live-caption tick.
+    var ambKey = amb ? (th.id+"|"+th.type+"|"+(photoish?"p":"n")+"|"+(th.type==="custom"?String((th.data||"").length):"")) : "";
+    var ambNode = stage.querySelector(".amb");
+    if(!amb){ if(ambNode){ ambNode.remove(); } stage.__ambKey=""; }
+    else if(!ambNode || stage.__ambKey!==ambKey){ if(ambNode){ ambNode.remove(); } stage.insertAdjacentHTML("afterbegin", ambLayers(th, photoish)); stage.__ambKey=ambKey; }
+    // Slide content — rebuilt ONLY when it truly changes (identical HTML = identical content), so a prayer
+    // book-flip and any in-slide animation don't re-fire on every caption tick.
+    var contentHTML = slideInner(slide, b);
+    var contentChanged = (stage.__contentHTML !== contentHTML);
+    var keepAmb = stage.querySelector(".amb");
+    if(contentChanged){
+      Array.prototype.slice.call(stage.children).forEach(function(c){ if(c!==keepAmb) c.remove(); });
+      if(contentHTML) stage.insertAdjacentHTML("beforeend", contentHTML);
+      stage.__contentHTML = contentHTML;
+    } else {
+      var _oc=stage.querySelector(".caption"); if(_oc) _oc.remove();
+      var _ow=stage.querySelector(".sl-watermark"); if(_ow) _ow.remove();
+    }
     // caption overlay (persists across slides) — never over a blackout screen
     if(caption && caption.trim() && (!slide || slide.kind!=="blank")){
       var cap=el("div","caption",'<span>'+esc(caption)+'</span>');
@@ -857,7 +942,7 @@ body.output #app{display:none}
     if(wmSrc && b.wm!==false && slide && slide.kind!=="blank" && slide.kind!=="logo"){
       var wm=el("img","sl-watermark pos-"+(b.wmpos||brand.wmpos||"tr")); wm.src=wmSrc; stage.appendChild(wm);
     }
-    fitText(stage, slide);
+    if(contentChanged) fitText(stage, slide);
     scaleStage(scaler);
   }
 
@@ -1708,6 +1793,11 @@ body.output #app{display:none}
       var pop=$("#setupPop");
       var html='<div class="themehd"><span>Service setup</span><button class="btn sm ghost" id="setupClose">Done</button></div>';
       html+='<label class="fld2">Bible version — switches the whole service</label><select id="transSel" style="width:100%"></select>';
+      html+='<label class="fld2" style="margin-top:12px">Background motion — gentle life behind the words</label>';
+      html+='<div class="row motrow" id="motRow" style="margin-top:0">'
+        +'<button class="btn sm ghost" data-mot="off">Off</button>'
+        +'<button class="btn sm ghost" data-mot="subtle">Subtle</button>'
+        +'<button class="btn sm ghost" data-mot="gentle">Gentle</button></div>';
       html+='<div class="row" style="margin-top:10px"><button class="btn sm ghost" id="btnThemeOpen" style="flex:1">🎨 Background &amp; logo</button></div>';
       html+='<div class="row"><button class="btn sm ghost" id="btnSave" style="flex:1">💾 Save service</button><button class="btn sm ghost" id="btnLoad" style="flex:1">📂 Open service</button></div>';
       html+='<div class="row"><button class="btn sm ghost" id="btnCap" style="flex:1" title="Live auto-captions (Chrome/Edge, needs internet)">○ Captions</button><button class="btn sm ghost" id="btnInstall" style="flex:1">⤓ Install app</button></div>';
@@ -1722,6 +1812,10 @@ body.output #app{display:none}
         toast("Loading "+id+"… (first time needs internet)"); tsel.disabled=true;
         ensureBible(id,function(ok){ tsel.disabled=false; if(ok){ brand.trans=id; window.BIBLE=curBible(); store("ss-brand",brand); retranslate(); } else { tsel.value=brand.trans; toast("Couldn’t load "+id+" — check your connection, then try again."); } });
       };
+      var motRow=$("#motRow");
+      function paintMot(){ var cur=brand.motion||"subtle"; motRow.querySelectorAll("button").forEach(function(x){ x.classList.toggle("sel", x.getAttribute("data-mot")===cur); }); }
+      motRow.querySelectorAll("button").forEach(function(x){ x.onclick=function(){ brand.motion=x.getAttribute("data-mot"); store("ss-brand",brand); post({type:"brand",brand:brand}); refreshLive(); paintMot(); toast("Background motion: "+brand.motion); }; });
+      paintMot();
       $("#btnThemeOpen").onclick=function(){ pop.style.display="none"; var tp=$("#themePop"); buildThemePop(); tp.style.display="block"; };
       $("#btnSave").onclick=saveFile; $("#btnLoad").onclick=openFile;
       $("#btnCap").onclick=toggleCaptions; if(capOn){ var cbt=$("#btnCap"); if(cbt){ cbt.classList.add("live"); cbt.innerHTML="● Captions ON"; } }
@@ -1788,10 +1882,18 @@ body.output #app{display:none}
       if(txt.length>400) txt=txt.slice(0,400).replace(/\s+\S*$/,"")+"…";   // generous backstop; the footer auto-fit shows the full verse
       var full=p.label||e.raw||"";
       scrs.push({ref:abbrevRef(full), full:full, text:txt, trans:brand.trans});   // footer: short badge + kept full ref for re-translation
-      // the scripture shown full-screen on its own — identical to the Scripture tool (chunked for long passages)
-      SS.chunkPassage(p,{maxWords:28}).forEach(function(s){
-        fulls.push({kind:"scripture", ref:s.ref, text:s.text, verses:s.verses, trans:brand.trans, pIdx:pIdx, fromPrayer:true});
+      // the scripture full-screen on its own — DEFAULT (A): one slide per verse (big & readable, no mid-verse
+      // splits or duplicate refs); then (B) when the passage spans 2+ verses, the WHOLE passage on one
+      // auto-fitting slide, placed AFTER the per-verse set as an alternative the operator can take instead.
+      var vs=p.verses||[];
+      vs.forEach(function(v){
+        fulls.push({kind:"scripture", ref:p.book+" "+p.chapter+":"+v.v, text:v.text,
+                    verses:[{v:v.v, text:v.text}], trans:brand.trans, pIdx:pIdx, fromPrayer:true});
       });
+      if(vs.length>1){
+        fulls.push({kind:"scripture", ref:(p.label||full), text:vs.map(function(x){return x.text;}).join(" "),
+                    verses:vs.slice(), trans:brand.trans, pIdx:pIdx, fromPrayer:true, whole:true});
+      }
     });
     if(scrs.length){   // one combined slide per scripture — prayer text stays, footer rotates (←/→)
       combined=scrs.map(function(sc,i){ return {kind:"prayer", text:pt.text, kicker:"Prayer Point", scripture:sc, scrIdx:i+1, scrTotal:scrs.length, pIdx:pIdx}; });
@@ -2349,6 +2451,7 @@ body.output #app{display:none}
     var n=$("#bName"); if(n) n.value=brand.name||"";
     var t=$("#bTheme"); if(t) t.value=brand.theme||"";
     var ts=$("#transSel"); if(ts) ts.value=brand.trans||"KJV";
+    var mr=$("#motRow"); if(mr){ var cm=brand.motion||"subtle"; mr.querySelectorAll("button").forEach(function(x){ x.classList.toggle("sel", x.getAttribute("data-mot")===cm); }); }
     var lm=$("#logoMark"); if(lm){ if(brand.logo){ lm.style.backgroundImage="url('"+brand.logo+"')"; lm.style.backgroundSize="cover"; lm.style.backgroundPosition="center"; lm.textContent=""; } else { lm.style.backgroundImage=""; lm.textContent=logoInitials(); } }
     renderCues(); refreshLive();
     cbApplying=false;
