@@ -79,7 +79,7 @@ textarea{min-height:52px;line-height:1.35}
 .cue:hover{border-color:var(--gold-soft)}
 .cue.islive{border-color:var(--live);background:#241012;box-shadow:0 0 0 1px var(--live) inset}
 .cue .badge{font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:3px 6px;border-radius:6px;background:#23232b;color:var(--gold);flex-shrink:0;width:66px;text-align:center}
-.cue .badge.scripture{color:#8fd3ff}.cue .badge.prayer{color:#ffcf8f}.cue .badge.announce{color:#b6f0a6}.cue .badge.title{color:#e8c66a}.cue .badge.lower{color:#c9b6ff}.cue .badge.song{color:#ffb6e0}.cue .badge.image{color:#9ad8d0}
+.cue .badge.scripture{color:#8fd3ff}.cue .badge.prayer{color:#ffcf8f}.cue .badge.prayerset{color:#ffcf8f}.cue .badge.announce{color:#b6f0a6}.cue .badge.title{color:#e8c66a}.cue .badge.lower{color:#c9b6ff}.cue .badge.song{color:#ffb6e0}.cue .badge.image{color:#9ad8d0}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex:1}
 input[type=file].txt{padding:7px;font-size:12px}
 .cue .lbl{flex:1;min-width:0;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -279,10 +279,12 @@ input[type=file].txt{padding:7px;font-size:12px}
 .bk-ring{fill:none;stroke:var(--gold);stroke-width:2.2}
 .bk-base{fill:var(--gold);opacity:.9}
 .bk-spine{stroke:#2a0a14;stroke-width:3}
-/* pages riffle continuously left→right across the spine (two staggered pages keep one always turning) */
-.bk-flip{fill:#ffe6ad;transform-box:fill-box;transform-origin:right center}
-.bk-f1{animation:pageturn 1.5s linear infinite}
-.bk-f2{animation:pageturn 1.5s linear infinite;animation-delay:.75s}
+/* pages riffle left→right across the spine for a FINITE burst (~9 flips) when the slide appears, then rest
+   as a static open book — two staggered pages (5 + 4 turns). Base opacity:0 keeps a page invisible both at rest
+   (with animation-fill-mode:forwards holding the hidden end frame) AND during bk-f2's start delay — no cream flash. */
+.bk-flip{fill:#ffe6ad;opacity:0;transform-box:fill-box;transform-origin:right center}
+.bk-f1{animation:pageturn 1.2s linear 5 forwards}
+.bk-f2{animation:pageturn 1.2s linear .6s 4 forwards}
 @keyframes pageturn{0%{transform:scaleX(1);opacity:0}7%{opacity:1}49%{transform:scaleX(.04)}51%{transform:scaleX(-.04)}92%{transform:scaleX(-1);opacity:1}100%{transform:scaleX(-1);opacity:0}}
 .sl-scrtext{flex:1;min-width:0;font-size:34px;line-height:1.3;font-weight:600;text-align:left;text-shadow:0 2px 10px rgba(0,0,0,.5);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .sl-scrbadge{flex:none;align-self:center;background:rgba(0,0,0,.35);border:2px solid var(--gold);color:var(--gold);font-size:34px;font-weight:800;letter-spacing:2px;padding:10px 26px;border-radius:12px;white-space:nowrap}
@@ -735,7 +737,7 @@ body.output #app{display:none}
     if(!s) return "blank";
     return s.kind||"blank";
   }
-  // open-book glyph for the prayer scripture footer — pages riffle continuously left→right across the spine (see styles.css .bk-flip)
+  // open-book glyph for the prayer scripture footer — pages riffle left→right for a finite burst on show, then rest (see styles.css .bk-flip)
   var BOOK_ANIM_SVG = '<svg viewBox="0 0 60 60" class="bookanim" aria-hidden="true">'
     + '<circle cx="30" cy="30" r="26" class="bk-ring"/>'
     + '<path class="bk-base" d="M30 16 Q18 12 8 18 L8 44 Q18 40 30 44 Z"/>'
@@ -1145,7 +1147,7 @@ body.output #app{display:none}
   }
 
   // ----- cue list render -----
-  function badgeText(t){return {scripture:"Scripture",prayer:"Prayer",announce:"Notice",title:"Title",lower:"Name",song:"Song",image:"Image"}[t]||t;}
+  function badgeText(t){return {scripture:"Scripture",prayer:"Prayer",prayerset:"Prayers",announce:"Notice",title:"Title",lower:"Name",song:"Song",image:"Image"}[t]||t;}
   // keep a cue's label/sub honest after a photo is deleted or reordered
   function relabelPhotoCue(it){
     var n=it.slides.length;
@@ -1167,17 +1169,24 @@ body.output #app{display:none}
   }
   // auto-number prayer cues ("Prayer 1/2/3…") across the order of service, onto each prayer slide
   function renumberPrayers(){
-    // auto-number only un-named prayers; a prayer with a custom [Label] keeps it; a lone prayer gets no number
+    // auto-number only un-named prayer points; a point with a custom [Label] keeps it; a lone point gets no number.
+    // Numbers run continuously across the whole service — standalone Prayer cues AND each point inside a Prayer Points group.
     var autoCount=0;
-    items.forEach(function(it){ if(it.type==="prayer" && !it.customKicker) autoCount++; });
-    var multi = autoCount>1;
-    var n=0;
     items.forEach(function(it){
-      if(it.type!=="prayer") return;
-      var label;
-      if(it.customKicker){ label=it.customKicker; }
-      else { n++; label = multi ? ("Prayer "+n) : "Prayer"; }
-      (it.slides||[]).forEach(function(sl){ if(sl.kind==="prayer") sl.prayerKicker=label; });
+      if(it.type==="prayer"){ if(!it.customKicker) autoCount++; }
+      else if(it.type==="prayerset"){ (it.points||[]).forEach(function(pt){ if(!pt.kick) autoCount++; }); }
+    });
+    var multi = autoCount>1, n=0;
+    items.forEach(function(it){
+      if(it.type==="prayer"){
+        var label;
+        if(it.customKicker){ label=it.customKicker; }
+        else { n++; label = multi ? ("Prayer "+n) : "Prayer"; }
+        (it.slides||[]).forEach(function(sl){ if(sl.kind==="prayer") sl.prayerKicker=label; });
+      } else if(it.type==="prayerset"){
+        var labels=(it.points||[]).map(function(pt){ if(pt.kick) return pt.kick; n++; return multi?("Prayer "+n):"Prayer"; });
+        (it.slides||[]).forEach(function(sl){ if(sl.kind==="prayer" && sl.pIdx!=null && labels[sl.pIdx]!=null) sl.prayerKicker=labels[sl.pIdx]; });
+      }
     });
   }
   // auto "Verse N of M" per song cue (counts verses among verses; a chorus/refrain keeps its own label)
@@ -1312,7 +1321,7 @@ body.output #app{display:none}
     if(!sl) return "Slide";
     switch(sl.kind){
       case "scripture": return sl.ref || (sl.text ? String(sl.text).slice(0,70) : "Scripture");
-      case "prayer":    return sl.scripture ? (sl.scripture.ref + " · " + String(sl.text||"").slice(0,22)) : (sl.text || "Prayer point");
+      case "prayer":    if(sl.scripture) return (sl.prayerKicker?sl.prayerKicker+" · ":"")+sl.scripture.ref; return sl.text || "Prayer point";
       case "song":      return (sl.section || "Verse") + (sl.lines && sl.lines[0] ? " · "+sl.lines[0] : "");
       case "songintro": return sl.label || sl.title || "Opener";
       case "announce":  return sl.title || (sl.body && sl.body.length ? sl.body.join(" · ") : "Notice");
@@ -1434,7 +1443,7 @@ body.output #app{display:none}
     +         '<textarea id="scrIn" placeholder="John 3:16&#10;Psalm 23&#10;1 Corinthians 13:4-7"></textarea>'
     +         '<div class="row"><button class="btn sm primary" id="scrAdd">Add to service</button><button class="btn sm" id="scrNow">Cue next</button></div>'
     +         '<div class="hint">Type a whole sermon’s list at once — every verse becomes a styled, readable slide (auto-split so nothing is crowded).</div>')
-    +     card("Prayer point","<label class=\"fld\">One point per line. Auto-labels <b>Prayer 1, 2…</b> (just <b>Prayer</b> if there's one). Start a line with <b>[Intercession]</b> or <b>[Service Prayer 1]</b> to name it. Add <b>| Ecc 11:7; Ps 36:9</b> for supporting scripture(s) in a footer (they rotate with ←/→).</label>"
+    +     card("Prayer point","<label class=\"fld\">One point per line. Each point with a <b>| scripture</b> becomes a <b>combined slide</b> (prayer + footer verse) <b>then that scripture full-screen</b> — all grouped as <b>Prayer Points</b> to walk with ←/→. Auto-labels <b>Prayer 1, 2…</b>; start a line with <b>[Intercession]</b> or <b>[Service Prayer 1]</b> to name it. Add <b>| Ecc 11:7; Ps 36:9</b> for the scripture(s).</label>"
     +         '<textarea id="prIn" placeholder="[Intercession] Father, thank You for striking encounters with light since Shiloh 2026 began. | Ecc 11:7"></textarea>'
     +         '<div class="row"><button class="btn sm primary" id="prAdd">Add</button><button class="btn sm" id="prNow">Cue next</button></div>')
     +     card("Announcement / flyer","<label class=\"fld\">Heading</label><input class=\"txt\" id=\"anT\" placeholder=\"Shiloh Thanksgiving\">"
@@ -1500,8 +1509,8 @@ body.output #app{display:none}
     $("#scrAdd").onclick=function(){ var r=buildScripture($("#scrIn").value); addCues(r.cues); if(r.unparsed.length) toast("Couldn’t read: "+r.unparsed.join(", ")); if(r.cues.length)$("#scrIn").value=""; };
     $("#scrNow").onclick=function(){ var r=buildScripture($("#scrIn").value); if(r.cues.length){ var first=r.cues[0]; items.push(first); r.cues.slice(1).forEach(function(c){items.push(c);}); saveService(); renderCues(); arm(first.id,0); $("#scrIn").value=""; toast("Cued up next — press Take to show it."); } else toast("Enter a reference like John 3:16"); };
 
-    $("#prAdd").onclick=function(){ addCues(prayerCues($("#prIn").value)); $("#prIn").value=""; };
-    $("#prNow").onclick=function(){ var c=prayerCues($("#prIn").value); if(c.length){items.push(c[0]);c.slice(1).forEach(function(x){items.push(x);});saveService();renderCues();arm(c[0].id,0);toast("Cued up next — press Take to show it.");} };
+    $("#prAdd").onclick=function(){ var r=prayerCues($("#prIn").value); addCues(r.cues); if(r.unparsed.length) toast("Couldn’t read: "+r.unparsed.join(", ")); if(r.cues.length)$("#prIn").value=""; };
+    $("#prNow").onclick=function(){ var r=prayerCues($("#prIn").value); if(r.cues.length){ items.push(r.cues[0]); r.cues.slice(1).forEach(function(x){items.push(x);}); saveService(); renderCues(); arm(r.cues[0].id,0); if(r.unparsed.length) toast("Couldn’t read: "+r.unparsed.join(", ")); else toast("Cued up next — press Take to show it."); $("#prIn").value=""; } else if(r.unparsed.length){ toast("Couldn’t read: "+r.unparsed.join(", ")); } };
 
     $("#anAdd").onclick=function(){ if(buildAnnounce._busy) return; buildAnnounce._busy=true; buildAnnounce(function(c){ buildAnnounce._busy=false; if(c) addCues([c]); }); };
     $("#anNow").onclick=function(){ if(buildAnnounce._busy) return; buildAnnounce._busy=true; buildAnnounce(function(c){ buildAnnounce._busy=false; if(c){ items.push(c); saveService(); renderCues(); arm(c.id,0); toast("Cued up next — press Take to show it."); } }); };
@@ -1760,38 +1769,65 @@ body.output #app{display:none}
     if(cur.length) out.push(cur.join(" "));
     return out;
   }
+  // ---- Prayer Points group (No 3 + No 1) -------------------------------------------------------
+  // One "Prayer Points" group holds every point in the batch. Each point becomes, IN ORDER:
+  //   its COMBINED slide(s) — prayer big + the scripture in the gold footer (several scriptures rotate ←/→) — then
+  //   the same scripture FULL-SCREEN (the normal Scripture look, chunked so long passages stay readable).
+  // A point with no "| scripture" is just a full-screen prayer slide (chunked). The whole group is walked with ←/→.
+  // acc (optional) = {unparsed:[], missed:0} — unparsed collects refs we couldn't use (for an operator toast, like the Scripture card);
+  // missed counts parseable refs that don't resolve in THIS version (so retranslate can keep the prior-translation slides instead of dropping them).
+  function prayerPointSlides(pt, pIdx, bible, acc){
+    bible = bible || curBible();
+    var combined=[], fulls=[], scrs=[], entries=[];
+    if(pt.refsRaw){ try{ entries=SS.parseReferenceList(pt.refsRaw)||[]; }catch(e){ entries=[]; } }
+    entries.forEach(function(e){
+      if(!e.ref){ if(acc) acc.unparsed.push(e.raw); return; }                         // bad syntax — report it, but it never produced a scripture
+      var p=SS.getPassage(bible, e.ref);
+      if(!p.ok){ if(acc){ acc.unparsed.push((e.raw||e.ref)+" ("+p.error+")"); acc.missed=(acc.missed||0)+1; } return; }   // parseable, but not in THIS version
+      var txt=(p.verses&&p.verses.length)? p.verses.map(function(v){return v.text;}).join(" ") : "";
+      if(txt.length>400) txt=txt.slice(0,400).replace(/\s+\S*$/,"")+"…";   // generous backstop; the footer auto-fit shows the full verse
+      var full=p.label||e.raw||"";
+      scrs.push({ref:abbrevRef(full), full:full, text:txt, trans:brand.trans});   // footer: short badge + kept full ref for re-translation
+      // the scripture shown full-screen on its own — identical to the Scripture tool (chunked for long passages)
+      SS.chunkPassage(p,{maxWords:28}).forEach(function(s){
+        fulls.push({kind:"scripture", ref:s.ref, text:s.text, verses:s.verses, trans:brand.trans, pIdx:pIdx, fromPrayer:true});
+      });
+    });
+    if(scrs.length){   // one combined slide per scripture — prayer text stays, footer rotates (←/→)
+      combined=scrs.map(function(sc,i){ return {kind:"prayer", text:pt.text, kicker:"Prayer Point", scripture:sc, scrIdx:i+1, scrTotal:scrs.length, pIdx:pIdx}; });
+    } else {
+      combined=chunkWords(pt.text,30).map(function(c){ return {kind:"prayer", text:c, kicker:"Prayer Point", pIdx:pIdx}; });
+    }
+    return combined.concat(fulls);   // per point: Combined → Scripture (full)
+  }
+  function buildPrayerset(points, bible, acc){
+    var slides=[];
+    points.forEach(function(pt,idx){ slides=slides.concat(prayerPointSlides(pt, idx, bible, acc)); });
+    var np=points.length;
+    return { id:uid(), type:"prayerset", label:(np>1?"Prayer Points":"Prayer Point"),
+             sub: np+" prayer"+(np>1?"s":"")+" · "+slides.length+" slide"+(slides.length>1?"s":""),
+             points:points, slides:slides };
+  }
   function prayerCues(block){
-    return String(block||"").split(/\n+/).map(function(l){return l.trim();}).filter(Boolean).map(function(l){
-      var ci=l.indexOf("|");                           // split on the FIRST | only, so the refs keep their ; / , separators
+    var points=String(block||"").split(/\n+/).map(function(l){return l.trim();}).filter(Boolean).map(function(l){
+      var ci=l.indexOf("|");                           // first | only — refs keep their ; / , separators
       var ptext=(ci<0? l : l.slice(0,ci)).trim();
-      var refsStr=(ci<0? "" : l.slice(ci+1)).trim().replace(/\s*\|\s*/g,"; ");   // after the first | = scripture(s); any further | chains them like ;
-      var customKicker=null;
-      var km=ptext.match(/^\[(.+?)\]\s*([\s\S]*)$/);   // optional [Label] names the prayer (Intercession, Service Prayer 1…)
-      if(km){ customKicker=km[1].trim(); ptext=km[2].trim(); }
-      if(!ptext) return null;                          // a prayer point needs words — skip a blank or label-only / scripture-only line
-      var scrs=[];
-      if(refsStr){
-        try{
-          SS.parseReferenceList(refsStr).forEach(function(e){
-            if(!e.ref) return;
-            var p=SS.getPassage(curBible(), e.ref); if(!p.ok) return;
-            var txt=(p.verses&&p.verses.length)? p.verses.map(function(v){return v.text;}).join(" ") : "";
-            if(txt.length>400) txt=txt.slice(0,400).replace(/\s+\S*$/,"")+"…";   // generous backstop; the footer auto-fit shrinks to show the full verse
-            var full=p.label||e.raw||"";
-            scrs.push({ref:abbrevRef(full), full:full, text:txt, trans:brand.trans});   // ref = short badge, full = kept for re-translation
-          });
-        }catch(e){}
-      }
-      var slides;
-      if(scrs.length){   // one slide per scripture — prayer text stays, footer rotates (←/→)
-        slides=scrs.map(function(sc,i){ return {kind:"prayer", text:ptext, kicker:"Prayer Point", scripture:sc, scrIdx:i+1, scrTotal:scrs.length}; });
-      } else {
-        slides=chunkWords(ptext,30).map(function(p){ return {kind:"prayer", text:p, kicker:"Prayer Point"}; });
-      }
-      return {id:uid(), type:"prayer", label:ptext.length>42?ptext.slice(0,42)+"…":ptext,
-              sub: scrs.length?(scrs.length+" scripture"+(scrs.length>1?"s":"")):(slides.length>1?slides.length+" slides":""),
-              customKicker:customKicker||undefined, slides:slides};
+      var refsRaw=(ci<0? "" : l.slice(ci+1)).trim().replace(/\s*\|\s*/g,"; ");   // after the first | = scripture(s); further | chain like ;
+      var kick=null;
+      var km=ptext.match(/^\[(.+?)\]\s*([\s\S]*)$/);   // optional [Label] names the point (Intercession, Service Prayer 1…)
+      if(km){ kick=km[1].trim(); ptext=km[2].trim(); }
+      if(!ptext) return null;                          // a point needs words — skip a blank or label-only / scripture-only line
+      return {text:ptext, kick:kick||null, refsRaw:refsRaw};
     }).filter(Boolean);
+    if(!points.length) return {cues:[], unparsed:[]};
+    if(points.length===1 && !points[0].refsRaw){       // a lone plain prayer (no scripture) → keep the simple standalone Prayer cue
+      var pt=points[0];
+      var slides=chunkWords(pt.text,30).map(function(c){ return {kind:"prayer", text:c, kicker:"Prayer Point"}; });
+      return {cues:[{ id:uid(), type:"prayer", label:pt.text.length>42?pt.text.slice(0,42)+"…":pt.text,
+                sub: slides.length>1?slides.length+" slides":"", customKicker:pt.kick||undefined, slides:slides }], unparsed:[]};
+    }
+    var acc={unparsed:[], missed:0};
+    return { cues:[ buildPrayerset(points, null, acc) ], unparsed:acc.unparsed };   // the whole batch = ONE grouped "Prayer Points" cue
   }
   function announceCue(t,b){
     var lines=String(b||"").split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);
@@ -2071,6 +2107,25 @@ body.output #app{display:none}
           any=true;
         });
         if(any) changed++;
+        return;
+      }
+      if(it.type==="prayerset"){   // rebuild a Prayer Points group in the new version; keep a point's prior slides only if a verse it SHOWED before no longer resolves at all
+        var pts=it.points||[], ns=[], oldSlides=it.slides||[];
+        // one combined slide per RESOLVED ref, so this count is version-stable: a range whose end verse is merely clamped shorter in the
+        // new version still resolves (count unchanged) → retranslate; a verse that genuinely vanishes drops the count → keep prior slides.
+        var scrCount=function(slides){ var n=0; slides.forEach(function(s){ if(s.kind==="prayer" && s.scripture) n++; }); return n; };
+        pts.forEach(function(pt,idx){
+          var rebuilt=prayerPointSlides(pt, idx, B);
+          var oldForPt=oldSlides.filter(function(s){return s.pIdx===idx;});
+          var lost = scrCount(rebuilt) < scrCount(oldForPt);   // fewer verses resolve now than before → one genuinely vanished → keep this point's prior-translation slides (a permanently-bad ref never counted, so good verses still retranslate)
+          ns=ns.concat((lost && oldForPt.length)?oldForPt:rebuilt);
+        });
+        if(ns.length){
+          it.slides=ns;
+          it.sub=pts.length+" prayer"+(pts.length>1?"s":"")+" · "+ns.length+" slide"+(ns.length>1?"s":"");
+          if(it.id===live.itemId && live.slideIdx>it.slides.length-1) live.slideIdx=Math.max(0,it.slides.length-1);
+          changed++;
+        }
         return;
       }
       if(it.type!=="scripture") return;
