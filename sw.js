@@ -2,7 +2,7 @@
    CACHE is stamped with a hash of index.html, so every real content change ships a byte-different
    sw.js and rolls out cleanly. The app is one big index.html; we pre-cache the shell + icons and
    serve cache-first with a kept-alive background refresh (stale-while-revalidate). */
-const CACHE = "scripture-stage-b9b4e263bfd1";
+const CACHE = "scripture-stage-c7bcecdb4e07";
 // Big immutable extras (Bible versions, theme photos) live in their own cache that is NOT purged
 // on every app update — once fetched they stay offline. Bump this only if those files change format.
 const ASSET_CACHE = "scripture-stage-assets-a3deffea79";
